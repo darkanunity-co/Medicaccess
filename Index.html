@@ -3,306 +3,655 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#087e8b">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MedicAccess</title>
 <style>
 :root {
---primary:#087e8b;--dark:#12343b;
---bg:#f3f7f8;--muted:#71858a;
+  --primary:#087f8c;
+  --dark:#12343b;
+  --bg:#f3f7f8;
+  --white:#fff;
+  --muted:#71858a;
+  --border:#e1eaec;
+  --red:#c0392b;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
-header{background:var(--primary);color:white;padding:23px 20px 28px;border-radius:0 0 25px 25px}
-.top{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold}
-.avatar{background:white;color:var(--primary);border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-weight:bold}
-header p{opacity:.85;margin-bottom:5px}
-main{padding:20px;padding-bottom:100px}
-.page{display:none}
-.page.active{display:block}
-h3{margin-top:20px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card,.stat{background:white;border-radius:15px;padding:17px;margin-bottom:12px;box-shadow:0 3px 12px #183a4210}
-.stat strong{display:block;font-size:25px;margin:9px 0}
-.muted,small{color:var(--muted)}
-button{border:0;cursor:pointer;font-size:14px}
-.primary{background:var(--primary);color:white;padding:13px 17px;border-radius:10px;font-weight:bold}
-.secondary{background:#e2f1f2;color:var(--primary);padding:11px;border-radius:9px}
-.danger{background:#fff0f0;color:#b83232;padding:10px;border-radius:9px}
-.search,input,select,textarea{
-width:100%;padding:13px;border:1px solid #dce6e8;
-border-radius:10px;font-size:15px;background:white;
-margin:7px 0 14px;font-family:inherit
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--dark);
 }
-label{font-size:13px;font-weight:bold}
-.patient{display:flex;align-items:center;gap:12px;background:white;padding:14px;border-radius:13px;margin-bottom:10px;cursor:pointer}
-.patient-avatar{width:43px;height:43px;border-radius:50%;background:#dff2ef;display:grid;place-items:center;color:var(--primary);font-weight:bold;flex-shrink:0}
-.patient-info{flex:1;min-width:0}
-.patient-info strong{display:block;margin-bottom:5px}
-.tag{background:#e3f5ef;color:#16815c;padding:5px 8px;border-radius:20px;font-size:11px}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 5px 17px;box-shadow:0 -3px 15px #0001}
-.bottom-nav button{background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px}
-.bottom-nav button.active{color:var(--primary);font-weight:bold}
-.back{background:none;color:var(--primary);padding:10px 0}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.actions button{flex:1}
-.form-card{background:white;border-radius:15px;padding:17px}
-.section-title{display:flex;justify-content:space-between;align-items:center}
-.empty{text-align:center;padding:30px;color:var(--muted)}
+header {
+  background:var(--white);
+  padding:17px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.logo { font-size:21px; font-weight:bold; color:var(--primary); }
+.logo span { color:var(--dark); }
+main { padding:20px; max-width:850px; margin:auto; padding-bottom:90px; }
+h1 { font-size:23px; margin:5px 0 8px; }
+h2 { font-size:18px; margin:0 0 14px; }
+h3 { font-size:15px; margin:0 0 8px; }
+p { line-height:1.5; }
+.muted { color:var(--muted); font-size:13px; }
+.card {
+  background:var(--white);
+  padding:17px;
+  border-radius:14px;
+  margin:13px 0;
+  border:1px solid var(--border);
+}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin:18px 0;
+}
+.stat {
+  background:white;
+  padding:17px;
+  border-radius:13px;
+  border:1px solid var(--border);
+}
+.stat strong { display:block; font-size:25px; color:var(--primary); }
+.stat span { font-size:12px; color:var(--muted); }
+button {
+  border:0;
+  border-radius:9px;
+  padding:12px 15px;
+  font-weight:bold;
+  cursor:pointer;
+  background:var(--primary);
+  color:white;
+}
+button.secondary { background:#e7f2f3; color:var(--primary); }
+button.danger { background:#fae9e7; color:var(--red); }
+button.small { padding:8px 10px; font-size:12px; }
+button.full { width:100%; margin-top:10px; }
+input, select, textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  margin:6px 0 14px;
+  font:inherit;
+  background:white;
+}
+textarea { min-height:85px; resize:vertical; }
+label { font-size:13px; font-weight:bold; }
+.patient {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+.patient:last-child { border-bottom:0; }
+.patient-name { font-weight:bold; }
+.avatar {
+  width:42px; height:42px; border-radius:50%;
+  background:#e2f2f3; color:var(--primary);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:bold; flex-shrink:0;
+}
+.patient-left { display:flex; align-items:center; gap:12px; }
+.nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  padding:10px 3px;
+  z-index:10;
+}
+.nav button {
+  background:transparent;
+  color:var(--muted);
+  padding:8px 5px;
+  font-size:11px;
+}
+.nav button.active { color:var(--primary); }
+.back {
+  color:var(--primary);
+  font-weight:bold;
+  cursor:pointer;
+  margin-bottom:18px;
+  display:inline-block;
+}
+.section-title {
+  font-size:12px;
+  color:var(--primary);
+  font-weight:bold;
+  text-transform:uppercase;
+  letter-spacing:.6px;
+  margin:22px 0 8px;
+}
+.info-row {
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.info-row:last-child { border:0; }
+.info-label { color:var(--muted); font-size:12px; margin-bottom:5px; }
+.info-value { font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.empty {
+  text-align:center;
+  color:var(--muted);
+  padding:22px 8px;
+  font-size:13px;
+}
+.tag {
+  display:inline-block;
+  padding:5px 9px;
+  background:#e7f2f3;
+  color:var(--primary);
+  border-radius:20px;
+  font-size:11px;
+}
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.hidden { display:none !important; }
+.consultation {
+  border-left:3px solid var(--primary);
+  padding:12px;
+  margin:12px 0;
+  background:#f7fbfb;
+  border-radius:0 9px 9px 0;
+}
+@media(min-width:650px) {
+  .stats { grid-template-columns:repeat(4,1fr); }
+}
 </style>
 </head>
 <body>
 
 <header>
-<div class="top">
-<div class="logo">Medic<span style="color:#b8f1e9">Access</span></div>
-<div class="avatar">MA</div>
-</div>
-<p>Espace professionnel de santé</p>
-<h2>Bonjour, Docteur</h2>
-<small style="color:#e0f5f5">Bienvenue sur votre espace médical.</small>
+  <div class="logo">Medic<span>Access</span></div>
+  <div class="muted">Espace de démonstration</div>
 </header>
 
-<main>
+<main id="app"></main>
 
-<section id="dashboard" class="page active">
-<h3>Vue d'ensemble</h3>
-<div class="stats">
-<div class="stat">👥<strong id="total">0</strong><small>Patients enregistrés</small></div>
-<div class="stat">📋<strong>24</strong><small>Dossiers consultés</small></div>
-<div class="stat">🏥<strong>03</strong><small>Établissements</small></div>
-<div class="stat">📅<strong>12</strong><small>Consultations</small></div>
-</div>
-<h3>Accès rapide</h3>
-<button class="primary" onclick="showPage('patients')">Voir les patients →</button>
-<div class="card" style="margin-top:20px">
-<strong>MedicAccess V0.2</strong>
-<p class="muted">Module de gestion des patients activé.</p>
-</div>
-</section>
-
-<section id="patients" class="page">
-<div class="section-title">
-<h3>Patients</h3>
-<button class="primary" onclick="newPatient()">+ Ajouter</button>
-</div>
-<input class="search" id="search" placeholder="Rechercher un patient..." oninput="renderPatients()">
-<div id="patient-list"></div>
-</section>
-
-<section id="form" class="page">
-<button class="back" onclick="showPage('patients')">← Retour</button>
-<h3 id="form-title">Nouveau patient</h3>
-<div class="form-card">
-<form id="patient-form">
-<label>Nom complet</label>
-<input id="name" required placeholder="Ex : Jean Dupont">
-
-<label>Date de naissance</label>
-<input id="birth" type="date">
-
-<label>Sexe</label>
-<select id="sex">
-<option value="">Non renseigné</option>
-<option>Masculin</option>
-<option>Féminin</option>
-<option>Autre</option>
-</select>
-
-<label>Groupe sanguin</label>
-<select id="blood">
-<option value="">Non renseigné</option>
-<option>A+</option><option>A-</option>
-<option>B+</option><option>B-</option>
-<option>AB+</option><option>AB-</option>
-<option>O+</option><option>O-</option>
-</select>
-
-<label>Contact (fictif pour les essais)</label>
-<input id="contact" placeholder="Numéro de téléphone">
-
-<label>Informations complémentaires</label>
-<textarea id="notes" rows="4" placeholder="Notes de démonstration..."></textarea>
-
-<button class="primary" type="submit" style="width:100%">Enregistrer le patient</button>
-</form>
-</div>
-</section>
-
-<section id="details" class="page">
-<button class="back" onclick="showPage('patients')">← Retour aux patients</button>
-<div class="card">
-<div class="patient-avatar" id="detail-avatar">MA</div>
-<h2 id="detail-name"></h2>
-<p class="muted" id="detail-id"></p>
-<hr>
-<p id="detail-birth"></p>
-<p id="detail-sex"></p>
-<p id="detail-blood"></p>
-<p id="detail-contact"></p>
-<h3>Informations complémentaires</h3>
-<p id="detail-notes" class="muted"></p>
-<div class="actions">
-<button class="secondary" onclick="editPatient()">Modifier</button>
-<button class="danger" onclick="deletePatient()">Supprimer</button>
-</div>
-</div>
-</section>
-
-<section id="records" class="page">
-<h3>Dossiers médicaux</h3>
-<div class="card">
-<p>Les dossiers médicaux seront associés aux patients enregistrés.</p>
-<span class="tag">Développement en cours</span>
-</div>
-</section>
-
-<section id="profile" class="page">
-<h3>Mon espace</h3>
-<div class="card">
-<div class="avatar">MA</div>
-<h3>Compte de démonstration</h3>
-<p class="muted">MedicAccess V0.2</p>
-<p>Mode : prototype local</p>
-<p>Stockage : navigateur du téléphone</p>
-</div>
-</section>
-
-</main>
-
-<nav class="bottom-nav">
-<button class="active" onclick="showPage('dashboard',this)">⌂<span>Accueil</span></button>
-<button onclick="showPage('patients',this)">♙<span>Patients</span></button>
-<button onclick="showPage('records',this)">▤<span>Dossiers</span></button>
-<button onclick="showPage('profile',this)">⚙<span>Profil</span></button>
+<nav class="nav">
+  <button id="nav-dashboard" onclick="showPage('dashboard')">Accueil</button>
+  <button id="nav-patients" onclick="showPage('patients')">Patients</button>
+  <button id="nav-records" onclick="showPage('records')">Dossiers</button>
+  <button id="nav-profile" onclick="showPage('profile')">Profil</button>
 </nav>
 
 <script>
-let patients=[];
-let selectedId=null;
-let editingId=null;
+const app = document.getElementById("app");
 
-try {
-patients=JSON.parse(localStorage.getItem('medicaccess_patients'))||[];
-} catch(e) { patients=[]; }
+let patients = JSON.parse(localStorage.getItem("medicaccess_patients") || "[]");
+let consultations = JSON.parse(localStorage.getItem("medicaccess_consultations") || "[]");
 
-function save(){
-localStorage.setItem('medicaccess_patients',JSON.stringify(patients));
-updateTotal();
+let currentPage = "dashboard";
+let selectedId = null;
+let editingId = null;
+
+function saveData() {
+  localStorage.setItem("medicaccess_patients", JSON.stringify(patients));
+  localStorage.setItem("medicaccess_consultations", JSON.stringify(consultations));
 }
 
-function updateTotal(){
-document.getElementById('total').textContent=patients.length;
+function safe(value) {
+  return String(value ?? "");
 }
 
-function showPage(id,button){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
-if(button)button.classList.add('active');
-window.scrollTo(0,0);
+function escapeHTML(value) {
+  return safe(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#039;"
+  })[char]);
 }
 
-function newPatient(){
-editingId=null;
-document.getElementById('patient-form').reset();
-document.getElementById('form-title').textContent='Nouveau patient';
-showPage('form');
+function initials(name) {
+  return safe(name).trim().split(/\s+/).slice(0,2)
+    .map(part => part[0] || "").join("").toUpperCase() || "?";
 }
 
-function renderPatients(){
-const q=document.getElementById('search').value.toLowerCase();
-const list=document.getElementById('patient-list');
-list.innerHTML='';
-const filtered=patients.filter(p=>p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q));
-
-if(!filtered.length){
-list.innerHTML='<div class="empty">Aucun patient trouvé.</div>';
-return;
+function showPage(page) {
+  currentPage = page;
+  selectedId = null;
+  editingId = null;
+  render();
 }
 
-filtered.forEach(p=>{
-const div=document.createElement('div');
-div.className='patient';
-const avatar=document.createElement('div');
-avatar.className='patient-avatar';
-avatar.textContent=p.name.split(' ').map(n=>n[0]).join('').slice(0,2);
-const info=document.createElement('div');
-info.className='patient-info';
-const name=document.createElement('strong');
-name.textContent=p.name;
-const sub=document.createElement('small');
-sub.textContent=p.id;
-info.append(name,sub);
-const tag=document.createElement('span');
-tag.className='tag';
-tag.textContent='Actif';
-div.append(avatar,info,tag);
-div.onclick=()=>openPatient(p.id);
-list.appendChild(div);
-});
+function render() {
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const nav = document.getElementById("nav-" + currentPage);
+  if (nav) nav.classList.add("active");
+
+  if (currentPage === "dashboard") renderDashboard();
+  if (currentPage === "patients") renderPatients();
+  if (currentPage === "records") renderRecords();
+  if (currentPage === "profile") renderProfile();
+  if (currentPage === "details") renderPatientDetails();
+  if (currentPage === "form") renderPatientForm();
+  if (currentPage === "consultation-form") renderConsultationForm();
 }
 
-document.getElementById('patient-form').addEventListener('submit',function(e){
-e.preventDefault();
-const data={
-id:editingId||'MA-'+Date.now(),
-name:document.getElementById('name').value.trim(),
-birth:document.getElementById('birth').value,
-sex:document.getElementById('sex').value,
-blood:document.getElementById('blood').value,
-contact:document.getElementById('contact').value.trim(),
-notes:document.getElementById('notes').value.trim()
-};
-if(!data.name)return;
-if(editingId){
-const index=patients.findIndex(p=>p.id===editingId);
-if(index!==-1)patients[index]=data;
-}else{
-patients.push(data);
-}
-save();
-renderPatients();
-openPatient(data.id);
-});
+function renderDashboard() {
+  app.innerHTML = `
+    <h1>Tableau de bord</h1>
+    <p class="muted">Bienvenue sur MedicAccess.</p>
 
-function openPatient(id){
-selectedId=id;
-const p=patients.find(x=>x.id===id);
-if(!p)return;
-document.getElementById('detail-avatar').textContent=p.name.split(' ').map(n=>n[0]).join('').slice(0,2);
-document.getElementById('detail-name').textContent=p.name;
-document.getElementById('detail-id').textContent=p.id;
-document.getElementById('detail-birth').textContent='Naissance : '+(p.birth||'Non renseignée');
-document.getElementById('detail-sex').textContent='Sexe : '+(p.sex||'Non renseigné');
-document.getElementById('detail-blood').textContent='Groupe sanguin : '+(p.blood||'Non renseigné');
-document.getElementById('detail-contact').textContent='Contact : '+(p.contact||'Non renseigné');
-document.getElementById('detail-notes').textContent=p.notes||'Aucune information complémentaire.';
-showPage('details');
+    <div class="stats">
+      <div class="stat"><strong>${patients.length}</strong><span>Patients enregistrés</span></div>
+      <div class="stat"><strong>${consultations.length}</strong><span>Consultations</span></div>
+      <div class="stat"><strong>${patients.length}</strong><span>Dossiers patients</span></div>
+      <div class="stat"><strong>V0.3</strong><span>Version actuelle</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Accès rapide</h2>
+      <button class="full" onclick="newPatient()">+ Ajouter un patient</button>
+      <button class="full secondary" onclick="showPage('patients')">Consulter les patients</button>
+      <button class="full secondary" onclick="showPage('records')">Ouvrir les dossiers</button>
+    </div>
+
+    <div class="card">
+      <h2>Patients récents</h2>
+      ${patients.length ? patients.slice(-3).reverse().map(patientCard).join("") :
+        `<div class="empty">Aucun patient enregistré pour le moment.</div>`}
+    </div>
+  `;
 }
 
-function editPatient(){
-const p=patients.find(x=>x.id===selectedId);
-if(!p)return;
-editingId=p.id;
-document.getElementById('form-title').textContent='Modifier le patient';
-['name','birth','sex','blood','contact','notes'].forEach(k=>{
-document.getElementById(k).value=p[k]||'';
-});
-showPage('form');
+function patientCard(patient) {
+  return `
+    <div class="patient">
+      <div class="patient-left">
+        <div class="avatar">${escapeHTML(initials(patient.name))}</div>
+        <div>
+          <div class="patient-name">${escapeHTML(patient.name)}</div>
+          <div class="muted">${escapeHTML(patient.birth || "Date de naissance non renseignée")}</div>
+        </div>
+      </div>
+      <button class="small secondary" onclick="openPatient('${patient.id}')">Ouvrir</button>
+    </div>
+  `;
 }
 
-function deletePatient(){
-if(!confirm('Confirmer la suppression de ce patient ?'))return;
-patients=patients.filter(p=>p.id!==selectedId);
-save();
-renderPatients();
-showPage('patients');
+function renderPatients() {
+  app.innerHTML = `
+    <h1>Patients</h1>
+    <p class="muted">Gestion et consultation des patients.</p>
+    <button class="full" onclick="newPatient()">+ Ajouter un patient</button>
+    <input id="searchPatient" placeholder="Rechercher un patient..." oninput="filterPatients()">
+    <div class="card" id="patientList">
+      ${patients.length ? patients.map(patientCard).join("") :
+        `<div class="empty">Aucun patient enregistré.</div>`}
+    </div>
+  `;
 }
 
-renderPatients();
-updateTotal();
+function filterPatients() {
+  const query = document.getElementById("searchPatient").value.toLowerCase();
+  const filtered = patients.filter(patient =>
+    safe(patient.name).toLowerCase().includes(query) ||
+    safe(patient.contact).toLowerCase().includes(query)
+  );
+
+  document.getElementById("patientList").innerHTML = filtered.length
+    ? filtered.map(patientCard).join("")
+    : `<div class="empty">Aucun résultat.</div>`;
+}
+
+function newPatient() {
+  editingId = null;
+  currentPage = "form";
+  render();
+}
+
+function renderPatientForm() {
+  const patient = editingId
+    ? patients.find(item => item.id === editingId)
+    : null;
+
+  app.innerHTML = `
+    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
+    <h1>${patient ? "Modifier le patient" : "Nouveau patient"}</h1>
+
+    <div class="card">
+      <form onsubmit="savePatient(event)">
+        <label>Nom et prénom</label>
+        <input id="pName" required value="${escapeHTML(patient?.name)}">
+
+        <label>Date de naissance</label>
+        <input id="pBirth" type="date" value="${escapeHTML(patient?.birth)}">
+
+        <label>Sexe</label>
+        <select id="pSex">
+          <option value="">Non renseigné</option>
+          <option ${patient?.sex === "Masculin" ? "selected" : ""}>Masculin</option>
+          <option ${patient?.sex === "Féminin" ? "selected" : ""}>Féminin</option>
+          <option ${patient?.sex === "Autre" ? "selected" : ""}>Autre</option>
+        </select>
+
+        <label>Groupe sanguin</label>
+        <select id="pBlood">
+          ${["Non renseigné","A+","A-","B+","B-","AB+","AB-","O+","O-"].map(value =>
+            `<option ${patient?.blood === value ? "selected" : ""}>${value}</option>`
+          ).join("")}
+        </select>
+
+        <label>Contact</label>
+        <input id="pContact" value="${escapeHTML(patient?.contact)}">
+
+        <label>Notes générales</label>
+        <textarea id="pNotes">${escapeHTML(patient?.notes)}</textarea>
+
+        <button class="full" type="submit">Enregistrer</button>
+      </form>
+    </div>
+  `;
+}
+
+function savePatient(event) {
+  event.preventDefault();
+
+  const data = {
+    name: document.getElementById("pName").value.trim(),
+    birth: document.getElementById("pBirth").value,
+    sex: document.getElementById("pSex").value,
+    blood: document.getElementById("pBlood").value,
+    contact: document.getElementById("pContact").value.trim(),
+    notes: document.getElementById("pNotes").value.trim()
+  };
+
+  if (editingId) {
+    const index = patients.findIndex(item => item.id === editingId);
+    if (index !== -1) patients[index] = {...patients[index], ...data};
+    selectedId = editingId;
+    currentPage = "details";
+  } else {
+    const patient = {id: String(Date.now()), ...data};
+    patients.push(patient);
+    selectedId = patient.id;
+    currentPage = "details";
+  }
+
+  saveData();
+  render();
+}
+
+function openPatient(id) {
+  selectedId = id;
+  currentPage = "details";
+  render();
+}
+
+function editPatient() {
+  editingId = selectedId;
+  currentPage = "form";
+  render();
+}
+
+function deletePatient() {
+  if (!confirm("Supprimer ce patient et ses consultations de démonstration ?")) return;
+
+  patients = patients.filter(patient => patient.id !== selectedId);
+  consultations = consultations.filter(item => item.patientId !== selectedId);
+  saveData();
+  showPage("patients");
+}
+
+function getPatientConsultations() {
+  return consultations
+    .filter(item => item.patientId === selectedId)
+    .sort((a,b) => safe(b.date).localeCompare(safe(a.date)));
+}
+
+function infoRow(label, value) {
+  return `
+    <div class="info-row">
+      <div class="info-label">${escapeHTML(label)}</div>
+      <div class="info-value">${escapeHTML(value || "Non renseigné")}</div>
+    </div>
+  `;
+}
+
+function sectionCard(title, content) {
+  return `
+    <div class="card">
+      <div class="section-title">${escapeHTML(title)}</div>
+      ${content || `<div class="empty">Aucune information enregistrée.</div>`}
+    </div>
+  `;
+}
+
+function renderPatientDetails() {
+  const patient = patients.find(item => item.id === selectedId);
+  if (!patient) {
+    app.innerHTML = `<div class="empty">Patient introuvable.</div>`;
+    return;
+  }
+
+  const patientConsultations = getPatientConsultations();
+
+  const history = patientConsultations.map(item =>
+    item.history
+  ).filter(Boolean).join("\n\n");
+
+  const allergies = patientConsultations.map(item =>
+    item.allergies
+  ).filter(Boolean).join("\n\n");
+
+  const treatments = patientConsultations.map(item =>
+    item.treatment
+  ).filter(Boolean).join("\n\n");
+
+  const exams = patientConsultations.map(item =>
+    item.exams
+  ).filter(Boolean).join("\n\n");
+
+  app.innerHTML = `
+    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
+
+    <div class="card">
+      <div class="patient-left">
+        <div class="avatar">${escapeHTML(initials(patient.name))}</div>
+        <div>
+          <h1>${escapeHTML(patient.name)}</h1>
+          <span class="tag">Dossier patient</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="secondary small" onclick="editPatient()">Modifier l'identité</button>
+        <button class="danger small" onclick="deletePatient()">Supprimer</button>
+      </div>
+    </div>
+
+    ${sectionCard("1. Identité du patient", `
+      ${infoRow("Date de naissance", patient.birth)}
+      ${infoRow("Sexe", patient.sex)}
+      ${infoRow("Groupe sanguin", patient.blood)}
+      ${infoRow("Contact", patient.contact)}
+      ${infoRow("Notes générales", patient.notes)}
+    `)}
+
+    ${sectionCard("2. Antécédents médicaux",
+      infoRow("Antécédents enregistrés", history))}
+
+    ${sectionCard("3. Allergies",
+      infoRow("Allergies connues", allergies))}
+
+    ${sectionCard("4. Traitements",
+      infoRow("Traitements enregistrés", treatments))}
+
+    ${sectionCard("5. Examens",
+      infoRow("Examens et résultats", exams))}
+
+    <div class="card">
+      <div class="section-title">6. Consultations</div>
+      <p class="muted">Espace de saisie des nouvelles données médicales.</p>
+      <button class="full" onclick="newConsultation()">+ Ajouter une consultation</button>
+
+      ${patientConsultations.length
+        ? patientConsultations.map(consultationCard).join("")
+        : `<div class="empty">Aucune consultation enregistrée.</div>`}
+    </div>
+
+    ${sectionCard("7. Historique",
+      infoRow("Chronologie des consultations",
+        patientConsultations.map(item =>
+          `${item.date || "Date inconnue"} : ${item.reason || "Consultation"}`
+        ).join("\n")
+      ))}
+  `;
+}
+
+function consultationCard(item) {
+  return `
+    <div class="consultation">
+      <strong>${escapeHTML(item.date || "Date non renseignée")}</strong>
+      <div class="muted">${escapeHTML(item.reason || "Motif non renseigné")}</div>
+      <p>${escapeHTML(item.observations || "Aucune observation.")}</p>
+      <span class="tag">${escapeHTML(item.establishment || "Établissement non renseigné")}</span>
+    </div>
+  `;
+}
+
+function newConsultation() {
+  currentPage = "consultation-form";
+  render();
+}
+
+function renderConsultationForm() {
+  const patient = patients.find(item => item.id === selectedId);
+  if (!patient) {
+    currentPage = "patients";
+    render();
+    return;
+  }
+
+  app.innerHTML = `
+    <span class="back" onclick="openPatient('${patient.id}')">← Retour au dossier</span>
+    <h1>Nouvelle consultation</h1>
+    <p class="muted">Patient : ${escapeHTML(patient.name)}</p>
+
+    <div class="card">
+      <form onsubmit="saveConsultation(event)">
+        <label>Date de consultation</label>
+        <input id="cDate" type="date" required value="${new Date().toISOString().slice(0,10)}">
+
+        <label>Établissement</label>
+        <input id="cEstablishment" placeholder="Nom de l'établissement">
+
+        <label>Professionnel responsable</label>
+        <input id="cProfessional" placeholder="Nom du professionnel">
+
+        <label>Motif de consultation</label>
+        <textarea id="cReason" placeholder="Motif de la consultation"></textarea>
+
+        <label>Observations</label>
+        <textarea id="cObservations" placeholder="Observations recueillies"></textarea>
+
+        <label>Constantes et mesures</label>
+        <textarea id="cVitals" placeholder="Données et mesures relevées"></textarea>
+
+        <label>Conclusion médicale</label>
+        <textarea id="cConclusion" placeholder="Conclusion enregistrée par le professionnel"></textarea>
+
+        <div class="section-title">Mise à jour des informations du dossier</div>
+
+        <label>Antécédents médicaux</label>
+        <textarea id="cHistory" placeholder="Antécédents médicaux relevés"></textarea>
+
+        <label>Allergies</label>
+        <textarea id="cAllergies" placeholder="Allergies et réactions connues"></textarea>
+
+        <label>Traitements et prescriptions</label>
+        <textarea id="cTreatment" placeholder="Traitements ou prescriptions enregistrés"></textarea>
+
+        <label>Examens et résultats</label>
+        <textarea id="cExams" placeholder="Examens réalisés et résultats disponibles"></textarea>
+
+        <label>Documents associés</label>
+        <textarea id="cDocuments" placeholder="Références ou descriptions des documents"></textarea>
+
+        <button class="full" type="submit">Enregistrer la consultation</button>
+        <button class="full secondary" type="button" onclick="openPatient('${patient.id}')">Annuler</button>
+      </form>
+    </div>
+  `;
+}
+
+function saveConsultation(event) {
+  event.preventDefault();
+
+  const get = id => document.getElementById(id).value.trim();
+
+  const consultation = {
+    id: String(Date.now()),
+    patientId: selectedId,
+    date: get("cDate"),
+    establishment: get("cEstablishment"),
+    professional: get("cProfessional"),
+    reason: get("cReason"),
+    observations: get("cObservations"),
+    vitals: get("cVitals"),
+    conclusion: get("cConclusion"),
+    history: get("cHistory"),
+    allergies: get("cAllergies"),
+    treatment: get("cTreatment"),
+    exams: get("cExams"),
+    documents: get("cDocuments")
+  };
+
+  consultations.push(consultation);
+  saveData();
+
+  currentPage = "details";
+  render();
+}
+
+function renderRecords() {
+  app.innerHTML = `
+    <h1>Dossiers médicaux</h1>
+    <p class="muted">Accès aux dossiers individuels des patients.</p>
+    <div class="card">
+      ${patients.length ? patients.map(patientCard).join("") :
+        `<div class="empty">Aucun dossier disponible.</div>`}
+    </div>
+  `;
+}
+
+function renderProfile() {
+  app.innerHTML = `
+    <h1>Profil</h1>
+    <div class="card">
+      <h2>MedicAccess</h2>
+      <p class="muted">Prototype de gestion et de consultation des dossiers patients.</p>
+      ${infoRow("Version", "0.3")}
+      ${infoRow("Stockage", "Local au navigateur")}
+      ${infoRow("Mode", "Démonstration")}
+    </div>
+    <div class="card">
+      <h3>Important</h3>
+      <p class="muted">
+        Cette version est un prototype. Elle n'est pas conçue pour stocker
+        des données médicales réelles. Les informations de démonstration
+        sont conservées sur cet appareil uniquement.
+      </p>
+    </div>
+  `;
+}
+
+render();
 </script>
 </body>
 </html>
