@@ -168,31 +168,35 @@ function render(){
  renderPatientSpace();
 }
 async function renderProfessionalGate(){
- const page=document.getElementById("page");
- if(!["doctor","nurse","lab"].includes(currentUser.role)){page.innerHTML="<div class='card notice'>Espace administrateur en attente de migration.</div>";return;}
+ const page=document.getElementById("page");if(!["doctor","nurse","lab"].includes(currentUser.role)){page.innerHTML="<div class='card notice'>Espace administrateur en attente de migration.</div>";return;}
  page.innerHTML="<div class='card'>Vérification du statut professionnel…</div>";
  const v=await supabaseClient.from("professional_profiles").select("profession,verification_status").eq("user_id",currentUser.id).maybeSingle();
  if(v.error){page.innerHTML="<div class='card notice'>"+esc(v.error.message)+"</div>";return;}
- const pp=v.data;
- if(!pp||pp.profession!==currentUser.role||pp.verification_status!=="verified"){
-  page.innerHTML="<div class='card'><h3>Vérification professionnelle requise</h3><p>Un administrateur habilité doit vérifier votre profil avant tout accès.</p><span class='badge'>"+esc(pp?pp.verification_status:"Profil absent")+"</span></div>";return;
- }
- page.innerHTML='<div class="card"><h3>Demander un accès</h3><p class="notice">Saisissez l’UUID du compte patient. Son accord reste obligatoire.</p><form onsubmit="submitAccessRequest(event)"><label>UUID patient</label><input name="patientId" required><button class="btn">Envoyer</button></form></div><div class="card"><h3>Mes demandes</h3><div id="proRequests">Chargement…</div></div>';
- const q=await supabaseClient.from("access_requests").select("patient_id,status,requested_at").eq("professional_id",currentUser.id).order("requested_at",{ascending:false});
- const box=document.getElementById("proRequests");if(!box)return;
- if(q.error){box.textContent=q.error.message;return;}
- box.innerHTML=(q.data||[]).map(x=>"<div class='item'><b>"+esc(x.status)+"</b><p>"+esc(x.patient_id)+"</p></div>").join("")||"Aucune demande.";
+ const pp=v.data;if(!pp||pp.profession!==currentUser.role||pp.verification_status!=="verified"){page.innerHTML="<div class='card'><h3>Vérification professionnelle requise</h3><p>Un administrateur habilité doit vérifier votre profil avant tout accès.</p><span class='badge'>"+esc(pp?pp.verification_status:"Profil absent")+"</span></div>";return;}
+ page.innerHTML='<div class="card"><h3>Demander un accès</h3><p class="notice">Saisissez l’UUID du compte patient. Son accord reste obligatoire.</p><form onsubmit="submitAccessRequest(event)"><label>UUID patient</label><input name="patientId" required><button class="btn">Envoyer</button></form></div><div class="card"><h3>Mes demandes et dossiers autorisés</h3><div id="proRequests">Chargement…</div></div><div id="professionalRecord"></div>';
+ const q=await supabaseClient.from("access_requests").select("patient_id,status,requested_at").eq("professional_id",currentUser.id).order("requested_at",{ascending:false});const box=document.getElementById("proRequests");if(!box)return;if(q.error){box.textContent=q.error.message;return;}
+ box.innerHTML=(q.data||[]).map(x=>"<div class='item'><b>"+esc(x.status)+"</b><p class='muted'>"+esc(x.patient_id)+"</p>"+(x.status==="approved"?"<button class='btn small' onclick=\"openSupabasePatientRecord('"+x.patient_id+"')\">Ouvrir le dossier</button>":"")+"</div>").join("")||"Aucune demande.";
 }
-async function submitAccessRequest(event){
- event.preventDefault();
- const id=String(new FormData(event.target).get("patientId")||"").trim();
- const parts=id.split("-"),lens=[8,4,4,4,12];
- if(parts.length!==5||parts.some((v,i)=>v.length!==lens[i]||!/^[0-9a-f]+$/i.test(v))){alert("UUID invalide.");return;}
- const q=await supabaseClient.from("access_requests").insert({patient_id:id});
- if(q.error){alert("Demande impossible : "+q.error.message);return;}
- alert("Demande envoyée au patient.");await renderProfessionalGate();
+async function submitAccessRequest(event){event.preventDefault();const id=String(new FormData(event.target).get("patientId")||"").trim(),p=id.split("-"),n=[8,4,4,4,12];if(p.length!==5||p.some((v,i)=>v.length!==n[i]||!/^[0-9a-f]+$/i.test(v))){alert("UUID invalide.");return;}const q=await supabaseClient.from("access_requests").insert({patient_id:id});if(q.error){alert("Demande impossible : "+q.error.message);return;}alert("Demande envoyée au patient.");await renderProfessionalGate();}
+async function openSupabasePatientRecord(id){
+ const page=document.getElementById("professionalRecord");if(!page||!["doctor","nurse","lab"].includes(currentUser.role))return;page.innerHTML="<div class='card'>Chargement du dossier autorisé…</div>";
+ const [mr,cs,es]=await Promise.all([
+  supabaseClient.from("medical_records").select("patient_id,blood_group,medical_history,allergies,treatments,notes,updated_at").eq("patient_id",id).maybeSingle(),
+  currentUser.role==="lab"?Promise.resolve({data:[],error:null}):supabaseClient.from("consultations").select("consultation_date,reason,observations,diagnosis,treatment_plan").eq("patient_id",id).order("consultation_date",{ascending:false}),
+  supabaseClient.from("exams").select("exam_type,result,exam_date").eq("patient_id",id).order("exam_date",{ascending:false})
+ ]);
+ const err=[mr.error,cs.error,es.error].find(Boolean);if(err){page.innerHTML="<div class='card notice'>Accès refusé ou chargement impossible : "+esc(err.message)+"</div>";return;}
+ const m=mr.data||{},doc=currentUser.role==="doctor",nur=currentUser.role==="nurse",lab=currentUser.role==="lab";
+ let h="<div class='card'><h2>Dossier patient</h2><p class='muted'>UUID : "+esc(id)+"</p><p><b>Groupe sanguin :</b> "+esc(m.blood_group||"Non renseigné")+"</p><p><b>Antécédents :</b><br>"+esc(m.medical_history||"Non renseignés")+"</p><p><b>Allergies :</b><br>"+esc(m.allergies||"Non renseignées")+"</p><p><b>Traitements :</b><br>"+esc(m.treatments||"Non renseignés")+"</p><p><b>Notes :</b><br>"+esc(m.notes||"Aucune note")+"</p></div>";
+ if(doc)h+='<div class="card"><h3>Mettre à jour le dossier</h3><form onsubmit="saveSupabaseMedicalRecord(event,\''+id+'\')"><label>Groupe sanguin</label><input name="blood_group" value="'+esc(m.blood_group||"")+'"><label>Antécédents</label><textarea name="medical_history">'+esc(m.medical_history||"")+'</textarea><label>Allergies</label><textarea name="allergies">'+esc(m.allergies||"")+'</textarea><label>Traitements</label><textarea name="treatments">'+esc(m.treatments||"")+'</textarea><label>Notes</label><textarea name="notes">'+esc(m.notes||"")+'</textarea><button class="btn">Enregistrer</button></form></div>';
+ if(doc||nur)h+='<div class="card"><h3>'+(doc?"Nouvelle consultation":"Note de suivi infirmier")+'</h3><form onsubmit="saveSupabaseConsultation(event,\''+id+'\')">'+(doc?'<label>Motif</label><input name="reason">':'<input type="hidden" name="reason" value="Suivi infirmier">')+'<label>Observations</label><textarea name="observations" required></textarea>'+(doc?'<label>Diagnostic</label><textarea name="diagnosis"></textarea><label>Plan de traitement</label><textarea name="treatment_plan"></textarea>':'')+'<button class="btn">Enregistrer</button></form></div>';
+ if(lab)h+='<div class="card"><h3>Ajouter un examen</h3><form onsubmit="saveSupabaseExam(event,\''+id+'\')"><label>Type d’examen</label><input name="exam_type" required><label>Résultat</label><textarea name="result"></textarea><button class="btn">Enregistrer</button></form></div>';
+ if(!lab)h+='<div class="card"><h3>Consultations</h3>'+(cs.data.map(c=>"<div class='item'><b>"+esc(c.reason||"Consultation")+"</b><p>"+esc(c.observations||"")+"</p><p><b>Diagnostic :</b> "+esc(c.diagnosis||"Non renseigné")+"</p><p><b>Plan :</b> "+esc(c.treatment_plan||"Non renseigné")+"</p><p class='muted'>"+new Date(c.consultation_date).toLocaleString("fr-FR")+"</p></div>").join("")||"<p>Aucune consultation.</p>")+"</div>";
+ h+='<div class="card"><h3>Examens</h3>'+(es.data.map(e=>"<div class='item'><b>"+esc(e.exam_type)+"</b><p>"+esc(e.result||"Résultat non renseigné")+"</p><p class='muted'>"+new Date(e.exam_date).toLocaleString("fr-FR")+"</p></div>").join("")||"<p>Aucun examen.</p>")+"</div>";page.innerHTML=h;
 }
-
+async function saveSupabaseMedicalRecord(event,id){event.preventDefault();if(currentUser.role!=="doctor")return;const f=new FormData(event.target),v={blood_group:String(f.get("blood_group")||""),medical_history:String(f.get("medical_history")||""),allergies:String(f.get("allergies")||""),treatments:String(f.get("treatments")||""),notes:String(f.get("notes")||""),updated_at:new Date().toISOString(),updated_by:currentUser.id};const old=await supabaseClient.from("medical_records").select("patient_id").eq("patient_id",id).maybeSingle();if(old.error){alert("Lecture impossible : "+old.error.message);return;}const r=old.data?await supabaseClient.from("medical_records").update(v).eq("patient_id",id):await supabaseClient.from("medical_records").insert({...v,patient_id:id});if(r.error){alert("Enregistrement refusé : "+r.error.message);return;}alert("Dossier médical enregistré.");await openSupabasePatientRecord(id);}
+async function saveSupabaseConsultation(event,id){event.preventDefault();if(!["doctor","nurse"].includes(currentUser.role))return;const f=new FormData(event.target),r=await supabaseClient.from("consultations").insert({patient_id:id,professional_id:currentUser.id,consultation_date:new Date().toISOString(),reason:String(f.get("reason")||"Suivi infirmier"),observations:String(f.get("observations")||""),diagnosis:String(f.get("diagnosis")||""),treatment_plan:String(f.get("treatment_plan")||"")});if(r.error){alert("Enregistrement refusé : "+r.error.message);return;}alert("Consultation enregistrée.");await openSupabasePatientRecord(id);}
+async function saveSupabaseExam(event,id){event.preventDefault();if(currentUser.role!=="lab")return;const f=new FormData(event.target),r=await supabaseClient.from("exams").insert({patient_id:id,professional_id:currentUser.id,exam_type:String(f.get("exam_type")||""),result:String(f.get("result")||""),exam_date:new Date().toISOString()});if(r.error){alert("Enregistrement refusé : "+r.error.message);return;}alert("Examen enregistré.");await openSupabasePatientRecord(id);}
 
 function go(page){
   if(currentUser.role==="patient") return;
@@ -253,25 +257,26 @@ async function registerPatient(event){
 ===================================== */
 
 async function renderPatientSpace(){
- const p=getPatient(currentUser.patientRef),page=document.getElementById("page");
- if(!p){page.innerHTML="<div class='card'>Profil introuvable.</div>";return;}
- page.innerHTML="<div class='card'>Chargement des demandes…</div>";
- const q=await supabaseClient.from("access_requests").select("id,professional_id,status,requested_at").eq("patient_id",currentUser.id).order("requested_at",{ascending:false});
- if(q.error){page.innerHTML="<div class='card notice'>"+esc(q.error.message)+"</div>";return;}
- const labels={pending:"En attente",approved:"Acceptée",rejected:"Refusée",revoked:"Révoquée"};
- let html="<div class='card'><h2>Mon espace patient</h2><p>Bienvenue, "+esc(p.name)+"</p><p>Identifiant de compte :</p><b>"+esc(p.patientID)+"</b><p><button class='btn secondary' onclick='copyPatientID()'>Copier mon identifiant</button></p><p class='notice'>Cet identifiant n'est pas une autorisation d'accès.</p></div>";
- html+="<div class='card'><h3>Mes informations</h3><p>Date de naissance : "+esc(p.birth||"Non renseignée")+"</p><p>Sexe : "+esc(p.sex||"Non renseigné")+"</p><p>Téléphone : "+esc(p.phone||"Non renseigné")+"</p></div>";
- html+="<div class='card'><h3>Demandes d'accès à mon dossier</h3>";
- if(!q.data.length)html+="<p class='empty'>Aucune demande pour le moment.</p>";
- (q.data||[]).forEach(r=>{
-  html+="<div class='item'><b>Professionnel</b><p class='muted'>Identifiant : "+esc(r.professional_id)+"</p><p class='muted'>"+new Date(r.requested_at).toLocaleString("fr-FR")+"</p><span class='badge'>"+(labels[r.status]||r.status)+"</span>";
-  if(r.status==="pending")html+="<div class='actions'><button class='btn green small' onclick=\"respondAccess('"+r.id+"','approved')\">Accepter</button><button class='btn danger small' onclick=\"respondAccess('"+r.id+"','rejected')\">Refuser</button></div>";
-  if(r.status==="approved")html+="<button class='btn danger small' onclick=\"respondAccess('"+r.id+"','revoked')\">Révoquer l'accès</button>";
-  html+="</div>";
- });
- html+="</div><div class='card'><h3>Mes données médicales</h3><p class='notice'>Le raccordement du dossier médical sera fait dans une prochaine étape.</p></div>";
- page.innerHTML=html;
+ const p=getPatient(currentUser.patientRef),page=document.getElementById("page");if(!p){page.innerHTML="<div class='card'>Profil introuvable.</div>";return;}
+ page.innerHTML="<div class='card'>Chargement du dossier médical…</div>";
+ const [rq,mr,cs,es]=await Promise.all([
+  supabaseClient.from("access_requests").select("id,professional_id,status,requested_at").eq("patient_id",currentUser.id).order("requested_at",{ascending:false}),
+  supabaseClient.from("medical_records").select("blood_group,medical_history,allergies,treatments,notes,updated_at").eq("patient_id",currentUser.id).maybeSingle(),
+  supabaseClient.from("consultations").select("consultation_date,reason,observations,diagnosis,treatment_plan").eq("patient_id",currentUser.id).order("consultation_date",{ascending:false}),
+  supabaseClient.from("exams").select("exam_type,result,exam_date").eq("patient_id",currentUser.id).order("exam_date",{ascending:false})
+ ]);
+ const err=[rq.error,mr.error,cs.error,es.error].find(Boolean);if(err){page.innerHTML="<div class='card notice'>Chargement impossible : "+esc(err.message)+"</div>";return;}
+ const m=mr.data||{},labels={pending:"En attente",approved:"Acceptée",rejected:"Refusée",revoked:"Révoquée"};
+ let h="<div class='card'><h2>Mon espace patient</h2><p>Bienvenue, "+esc(p.name)+"</p><p>Identifiant de compte :</p><b>"+esc(p.patientID)+"</b><p><button class='btn secondary' onclick='copyPatientID()'>Copier mon identifiant</button></p><p class='notice'>Cet identifiant n'est pas une autorisation d'accès.</p></div>";
+ h+="<div class='card'><h3>Mes informations personnelles</h3><p>Date de naissance : "+esc(p.birth||"Non renseignée")+"</p><p>Sexe : "+esc(p.sex||"Non renseigné")+"</p><p>Téléphone : "+esc(p.phone||"Non renseigné")+"</p></div>";
+ h+="<div class='card'><h3>Mon dossier médical</h3><p><b>Groupe sanguin :</b> "+esc(m.blood_group||"Non renseigné")+"</p><p><b>Antécédents :</b><br>"+esc(m.medical_history||"Non renseignés")+"</p><p><b>Allergies :</b><br>"+esc(m.allergies||"Non renseignées")+"</p><p><b>Traitements :</b><br>"+esc(m.treatments||"Non renseignés")+"</p><p><b>Notes :</b><br>"+esc(m.notes||"Aucune note")+"</p><p class='muted'>Mise à jour : "+(m.updated_at?new Date(m.updated_at).toLocaleString("fr-FR"):"Aucune")+"</p></div>";
+ h+="<div class='card'><h3>Historique des consultations</h3>"+(cs.data.length?cs.data.map(c=>"<div class='item'><b>"+esc(c.reason||"Consultation")+"</b><p>"+esc(c.observations||"")+"</p><p><b>Diagnostic :</b> "+esc(c.diagnosis||"Non renseigné")+"</p><p><b>Plan :</b> "+esc(c.treatment_plan||"Non renseigné")+"</p><p class='muted'>"+new Date(c.consultation_date).toLocaleString("fr-FR")+"</p></div>").join(""):"<p>Aucune consultation enregistrée.</p>")+"</div>";
+ h+="<div class='card'><h3>Résultats des examens</h3>"+(es.data.length?es.data.map(e=>"<div class='item'><b>"+esc(e.exam_type)+"</b><p>"+esc(e.result||"Résultat non renseigné")+"</p><p class='muted'>"+new Date(e.exam_date).toLocaleString("fr-FR")+"</p></div>").join(""):"<p>Aucun examen enregistré.</p>")+"</div>";
+ h+="<div class='card'><h3>Demandes d'accès à mon dossier</h3>";if(!rq.data.length)h+="<p>Aucune demande pour le moment.</p>";
+ rq.data.forEach(r=>{h+="<div class='item'><b>Professionnel</b><p class='muted'>"+esc(r.professional_id)+"</p><p class='muted'>"+new Date(r.requested_at).toLocaleString("fr-FR")+"</p><span class='badge'>"+(labels[r.status]||esc(r.status))+"</span>";if(r.status==="pending")h+="<div class='actions'><button class='btn green small' onclick=\"respondAccess('"+r.id+"','approved')\">Accepter</button><button class='btn danger small' onclick=\"respondAccess('"+r.id+"','rejected')\">Refuser</button></div>";if(r.status==="approved")h+="<button class='btn danger small' onclick=\"respondAccess('"+r.id+"','revoked')\">Révoquer l'accès</button>";h+="</div>";});
+ page.innerHTML=h+"</div>";
 }
+
 async function respondAccess(id,status){
  if(!["approved","rejected","revoked"].includes(status))return;
  const r=await supabaseClient.from("access_requests").update({status:status}).eq("id",id).eq("patient_id",currentUser.id);
