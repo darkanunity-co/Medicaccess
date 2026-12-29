@@ -167,6 +167,13 @@ label { font-size:13px; font-weight:bold; }
   background:#f7fbfb;
   border-radius:0 9px 9px 0;
 }
+  let establishments = JSON.parse(
+  localStorage.getItem("medicaccess_establishments") || "[]"
+);
+
+let staff = JSON.parse(
+  localStorage.getItem("medicaccess_staff") || "[]"
+);
 @media(min-width:650px) {
   .stats { grid-template-columns:repeat(4,1fr); }
 }
@@ -187,7 +194,10 @@ label { font-size:13px; font-weight:bold; }
   <button id="nav-records" onclick="showPage('records')">Dossiers</button>
   <button id="nav-profile" onclick="showPage('profile')">Profil</button>
 </nav>
-
+<button id="nav-establishments"
+        onclick="showPage('establishments')">
+  Établissements
+</button>
 <script>
 const app = document.getElementById("app");
 
@@ -199,8 +209,25 @@ let selectedId = null;
 let editingId = null;
 
 function saveData() {
-  localStorage.setItem("medicaccess_patients", JSON.stringify(patients));
-  localStorage.setItem("medicaccess_consultations", JSON.stringify(consultations));
+  localStorage.setItem(
+    "medicaccess_patients",
+    JSON.stringify(patients)
+  );
+
+  localStorage.setItem(
+    "medicaccess_consultations",
+    JSON.stringify(consultations)
+  );
+
+  localStorage.setItem(
+    "medicaccess_establishments",
+    JSON.stringify(establishments)
+  );
+
+  localStorage.setItem(
+    "medicaccess_staff",
+    JSON.stringify(staff)
+  );
 }
 
 function safe(value) {
@@ -229,6 +256,7 @@ function showPage(page) {
 function render() {
   document.querySelectorAll(".nav button").forEach(button => {
     button.classList.remove("active");
+    if (currentPage === "establishments") renderEstablishments();
   });
 
   const nav = document.getElementById("nav-" + currentPage);
@@ -308,7 +336,158 @@ function renderPatients() {
   `;
   updateSearchCount(patients.length);
 }
+function renderEstablishments() {
+  app.innerHTML = `
+    <h1>Établissements de santé</h1>
+    <p class="muted">Gestion des structures et du personnel médical.</p>
 
+    <div class="card">
+      <h2>Ajouter un établissement</h2>
+
+      <form onsubmit="addEstablishment(event)">
+        <label>Nom de l'établissement</label>
+        <input id="eName" required placeholder="Ex : Hôpital Central">
+
+        <label>Type d'établissement</label>
+        <select id="eType">
+          <option>Hôpital</option>
+          <option>Clinique</option>
+          <option>Centre de santé</option>
+          <option>Laboratoire</option>
+          <option>Autre</option>
+        </select>
+
+        <label>Localisation</label>
+        <input id="eLocation" placeholder="Ville, quartier...">
+
+        <label>Contact</label>
+        <input id="eContact" placeholder="Téléphone">
+
+        <button class="full" type="submit">Enregistrer l'établissement</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Établissements enregistrés (${establishments.length})</h2>
+
+      ${establishments.length ? establishments.map(e => `
+        <div class="patient">
+          <div>
+            <strong>${escapeHTML(e.name)}</strong>
+            <div class="muted">${escapeHTML(e.type)} · ${escapeHTML(e.location)}</div>
+            <div class="muted">${escapeHTML(e.contact)}</div>
+          </div>
+          <button class="danger small"
+            onclick="deleteEstablishment('${e.id}')">Supprimer</button>
+        </div>
+      `).join("") : `<div class="empty">Aucun établissement enregistré.</div>`}
+    </div>
+
+    <div class="card">
+      <h2>Ajouter un professionnel</h2>
+
+      <form onsubmit="addStaff(event)">
+        <label>Nom et prénom</label>
+        <input id="sName" required placeholder="Nom du professionnel">
+
+        <label>Fonction</label>
+        <select id="sRole">
+          <option>Médecin</option>
+          <option>Infirmier / Infirmière</option>
+          <option>Laborantin</option>
+          <option>Pharmacien</option>
+          <option>Autre</option>
+        </select>
+
+        <label>Service</label>
+        <input id="sDepartment" placeholder="Ex : Pédiatrie">
+
+        <label>Établissement de rattachement</label>
+        <select id="sEstablishment" required>
+          <option value="">Choisir un établissement</option>
+          ${establishments.map(e => `
+            <option value="${e.id}">${escapeHTML(e.name)}</option>
+          `).join("")}
+        </select>
+
+        <button class="full" type="submit">Enregistrer le professionnel</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Personnel enregistré (${staff.length})</h2>
+
+      ${staff.length ? staff.map(person => {
+        const establishment = establishments.find(e => e.id === person.establishmentId);
+
+        return `
+          <div class="patient">
+            <div>
+              <strong>${escapeHTML(person.name)}</strong>
+              <div class="muted">${escapeHTML(person.role)} · ${escapeHTML(person.department)}</div>
+              <div class="muted">${escapeHTML(establishment?.name || "Établissement inconnu")}</div>
+            </div>
+            <button class="danger small"
+              onclick="deleteStaff('${person.id}')">Supprimer</button>
+          </div>
+        `;
+      }).join("") : `<div class="empty">Aucun professionnel enregistré.</div>`}
+    </div>
+  `;
+}
+
+function addEstablishment(event) {
+  event.preventDefault();
+
+  establishments.push({
+    id: String(Date.now()),
+    name: document.getElementById("eName").value.trim(),
+    type: document.getElementById("eType").value,
+    location: document.getElementById("eLocation").value.trim(),
+    contact: document.getElementById("eContact").value.trim()
+  });
+
+  saveData();
+  render();
+}
+
+function addStaff(event) {
+  event.preventDefault();
+
+  staff.push({
+    id: String(Date.now()),
+    name: document.getElementById("sName").value.trim(),
+    role: document.getElementById("sRole").value,
+    department: document.getElementById("sDepartment").value.trim(),
+    establishmentId: document.getElementById("sEstablishment").value
+  });
+
+  saveData();
+  render();
+}
+
+function deleteEstablishment(id) {
+  const linkedStaff = staff.some(person => person.establishmentId === id);
+
+  if (linkedStaff) {
+    alert("Impossible de supprimer cet établissement : du personnel y est encore rattaché.");
+    return;
+  }
+
+  if (!confirm("Supprimer cet établissement ?")) return;
+
+  establishments = establishments.filter(e => e.id !== id);
+  saveData();
+  render();
+}
+
+function deleteStaff(id) {
+  if (!confirm("Supprimer ce professionnel ?")) return;
+
+  staff = staff.filter(person => person.id !== id);
+  saveData();
+  render();
+}
 function filterPatients() {
   const query = document
     .getElementById("searchPatient")
@@ -546,7 +725,12 @@ function consultationCard(item) {
       <strong>${escapeHTML(item.date || "Date non renseignée")}</strong>
       <div class="muted">${escapeHTML(item.reason || "Motif non renseigné")}</div>
       <p>${escapeHTML(item.observations || "Aucune observation.")}</p>
-      <span class="tag">${escapeHTML(item.establishment || "Établissement non renseigné")}</span>
+<span class="tag">
+  ${escapeHTML(
+    establishments.find(e => e.id === item.establishmentId)?.name
+    || "Établissement inconnu"
+  )}
+</span>
     </div>
   `;
 }
@@ -575,10 +759,22 @@ function renderConsultationForm() {
         <input id="cDate" type="date" required value="${new Date().toISOString().slice(0,10)}">
 
         <label>Établissement</label>
-        <input id="cEstablishment" placeholder="Nom de l'établissement">
+<select id="cEstablishment" required>
+  <option value="">Choisir un établissement</option>
+  ${establishments.map(e => `
+    <option value="${e.id}">${escapeHTML(e.name)}</option>
+  `).join("")}
+</select>
 
-        <label>Professionnel responsable</label>
-        <input id="cProfessional" placeholder="Nom du professionnel">
+<label>Professionnel responsable</label>
+<select id="cProfessional" required>
+  <option value="">Choisir un professionnel</option>
+  ${staff.map(person => `
+    <option value="${person.id}">
+      ${escapeHTML(person.name)} - ${escapeHTML(person.role)}
+    </option>
+  `).join("")}
+</select>
 
         <label>Motif de consultation</label>
         <textarea id="cReason" placeholder="Motif de la consultation"></textarea>
@@ -625,8 +821,8 @@ function saveConsultation(event) {
     id: String(Date.now()),
     patientId: selectedId,
     date: get("cDate"),
-    establishment: get("cEstablishment"),
-    professional: get("cProfessional"),
+    establishmentId: get("cEstablishment"),
+    professionalId: get("cProfessional"),
     reason: get("cReason"),
     observations: get("cObservations"),
     vitals: get("cVitals"),
