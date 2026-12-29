@@ -4,1199 +4,978 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MedicAccess V0.4</title>
-
+<title>MedicAccess</title>
 <style>
 :root {
   --primary:#087f8c;
   --dark:#12343b;
   --bg:#f3f7f8;
   --white:#fff;
-  --muted:#71858a;
-  --border:#e1eaec;
-  --red:#c0392b;
+  --muted:#718096;
+  --border:#dce6e8;
+  --danger:#c0392b;
+  --green:#16845b;
 }
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--dark);
-}
-
-header {
-  background:var(--white);
-  padding:17px 20px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:5;
-}
-
-.logo {
-  font-size:21px;
-  font-weight:bold;
-  color:var(--primary);
-}
-
-.logo span { color:var(--dark); }
-
-main {
-  padding:20px;
-  max-width:850px;
-  margin:auto;
-  padding-bottom:100px;
-}
-
-h1 { font-size:23px; margin:5px 0 8px; }
-h2 { font-size:18px; margin:0 0 14px; }
-h3 { font-size:15px; margin:0 0 8px; }
-p { line-height:1.5; }
-
-.muted {
-  color:var(--muted);
-  font-size:13px;
-}
-
-.card {
-  background:var(--white);
-  padding:17px;
-  border-radius:14px;
-  margin:13px 0;
-  border:1px solid var(--border);
-}
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-  margin:18px 0;
-}
-
-.stat {
-  background:white;
-  padding:17px;
-  border-radius:13px;
-  border:1px solid var(--border);
-}
-
-.stat strong {
-  display:block;
-  font-size:25px;
-  color:var(--primary);
-}
-
-.stat span {
-  font-size:12px;
-  color:var(--muted);
-}
-
-button {
-  border:0;
-  border-radius:9px;
-  padding:12px 15px;
-  font-weight:bold;
-  cursor:pointer;
-  background:var(--primary);
-  color:white;
-}
-
-button.secondary {
-  background:#e7f2f3;
-  color:var(--primary);
-}
-
-button.danger {
-  background:#fae9e7;
-  color:var(--red);
-}
-
-button.small {
-  padding:8px 10px;
-  font-size:12px;
-}
-
-button.full {
-  width:100%;
-  margin-top:10px;
-}
-
-input, select, textarea {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  margin:6px 0 14px;
-  font:inherit;
-  background:white;
-}
-
-textarea {
-  min-height:85px;
-  resize:vertical;
-}
-
-label {
-  font-size:13px;
-  font-weight:bold;
-}
-
-.patient {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  padding:14px 0;
-  border-bottom:1px solid var(--border);
-}
-
-.patient:last-child { border-bottom:0; }
-
-.patient-name { font-weight:bold; }
-
-.avatar {
-  width:42px;
-  height:42px;
-  border-radius:50%;
-  background:#e2f2f3;
-  color:var(--primary);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-weight:bold;
-  flex-shrink:0;
-}
-
-.patient-left {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  min-width:0;
-}
-
-.nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  width:100%;
-  background:white;
-  border-top:1px solid var(--border);
-  display:flex;
-  justify-content:space-around;
-  padding:9px 2px;
-  z-index:10;
-}
-
-.nav button {
-  background:transparent;
-  color:var(--muted);
-  padding:9px 3px;
-  font-size:10px;
-  flex:1;
-  border-radius:0;
-}
-
-.nav button.active {
-  color:var(--primary);
-  font-weight:bold;
-}
-
-.back {
-  color:var(--primary);
-  font-weight:bold;
-  cursor:pointer;
-  margin-bottom:18px;
-  display:inline-block;
-}
-
-.section-title {
-  font-size:12px;
-  color:var(--primary);
-  font-weight:bold;
-  text-transform:uppercase;
-  letter-spacing:.6px;
-  margin:22px 0 8px;
-}
-
-.info-row {
-  padding:10px 0;
-  border-bottom:1px solid var(--border);
-}
-
-.info-row:last-child { border:0; }
-
-.info-label {
-  color:var(--muted);
-  font-size:12px;
-  margin-bottom:5px;
-}
-
-.info-value {
-  font-size:14px;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-}
-
-.empty {
-  text-align:center;
-  color:var(--muted);
-  padding:22px 8px;
-  font-size:13px;
-}
-
-.tag {
-  display:inline-block;
-  padding:5px 9px;
-  background:#e7f2f3;
-  color:var(--primary);
-  border-radius:20px;
-  font-size:11px;
-}
-
-.actions {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin-top:12px;
-}
-
-.consultation {
-  border-left:3px solid var(--primary);
-  padding:12px;
-  margin:12px 0;
-  background:#f7fbfb;
-  border-radius:0 9px 9px 0;
-}
-
-@media(min-width:650px) {
-  .stats { grid-template-columns:repeat(4,1fr); }
-  .nav button { font-size:12px; }
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:var(--dark);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:21px;margin:0}
+header small{color:#c5dadd}
+#app{max-width:1100px;margin:auto;padding:18px}
+.card{background:white;border:1px solid var(--border);border-radius:13px;padding:16px;margin-bottom:14px}
+h2{font-size:21px;margin:0 0 16px}
+h3{font-size:16px;margin:0 0 12px}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.stat{background:white;padding:17px;border:1px solid var(--border);border-radius:12px}
+.stat strong{font-size:25px;display:block;margin-bottom:5px;color:var(--primary)}
+label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--dark)}
+textarea{min-height:90px;resize:vertical}
+.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--primary);color:white;font-weight:bold;margin:4px 3px 4px 0}
+.btn.secondary{background:#e5f1f2;color:var(--dark)}
+.btn.danger{background:var(--danger)}
+.btn.green{background:var(--green)}
+.btn.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0;margin-bottom:14px}
+nav button{white-space:nowrap;border:1px solid var(--border);border-radius:20px;padding:9px 13px;background:white;color:var(--dark)}
+nav button.active{background:var(--primary);color:white;border-color:var(--primary)}
+.item{padding:13px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#e5f1f2;color:var(--primary);font-size:12px;font-weight:bold}
+.badge.pending{background:#fff1d6;color:#986300}
+.badge.approved{background:#e1f5eb;color:#16845b}
+.badge.denied{background:#fbe7e5;color:var(--danger)}
+.hidden{display:none!important}
+.auth{max-width:480px;margin:30px auto}
+.notice{background:#fff5dc;border:1px solid #f0dfaa;padding:12px;border-radius:9px;font-size:13px;line-height:1.5}
+.empty{color:var(--muted);padding:15px 0}
+.section-title{margin:20px 0 10px;font-size:15px}
+@media(max-width:500px){
+ #app{padding:12px}
+ header{padding:14px}
+ .card{padding:13px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="logo">Medic<span>Access</span></div>
-  <div class="muted">Espace de démonstration</div>
+  <div>
+    <h1>MedicAccess</h1>
+    <small>Gestion sécurisée des informations médicales</small>
+  </div>
+  <button id="logoutBtn" class="btn secondary hidden" onclick="logout()">Déconnexion</button>
 </header>
 
-<main id="app"></main>
-
-<nav class="nav">
-  <button id="nav-dashboard" onclick="showPage('dashboard')">Accueil</button>
-  <button id="nav-patients" onclick="showPage('patients')">Patients</button>
-  <button id="nav-records" onclick="showPage('records')">Dossiers</button>
-  <button id="nav-establishments" onclick="showPage('establishments')">Établissements</button>
-  <button id="nav-profile" onclick="showPage('profile')">Profil</button>
-</nav>
+<div id="app"></div>
 
 <script>
-const app = document.getElementById("app");
+/* =====================================
+   DONNÉES ET SAUVEGARDE LOCALE
+   Prototype uniquement : données fictives
+===================================== */
 
-// DONNÉES LOCALES
+const STORAGE_KEY = "medicaccess_v05";
 
-let patients = JSON.parse(
-  localStorage.getItem("medicaccess_patients") || "[]"
-);
-
-let consultations = JSON.parse(
-  localStorage.getItem("medicaccess_consultations") || "[]"
-);
-
-let establishments = JSON.parse(
-  localStorage.getItem("medicaccess_establishments") || "[]"
-);
-
-let staff = JSON.parse(
-  localStorage.getItem("medicaccess_staff") || "[]"
-);
-
-let currentPage = "dashboard";
-let selectedId = null;
-let editingId = null;
-
-
-// SAUVEGARDE
-
-function saveData() {
-  localStorage.setItem(
-    "medicaccess_patients",
-    JSON.stringify(patients)
-  );
-
-  localStorage.setItem(
-    "medicaccess_consultations",
-    JSON.stringify(consultations)
-  );
-
-  localStorage.setItem(
-    "medicaccess_establishments",
-    JSON.stringify(establishments)
-  );
-
-  localStorage.setItem(
-    "medicaccess_staff",
-    JSON.stringify(staff)
-  );
+function loadData(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  }catch(e){return {}}
 }
 
+const saved = loadData();
 
-// OUTILS
+let patients = saved.patients || [];
+let accounts = saved.accounts || [];
+let establishments = saved.establishments || [];
+let staff = saved.staff || [];
+let accessRequests = saved.accessRequests || [];
+let consultations = saved.consultations || [];
+let exams = saved.exams || [];
+let currentUser = saved.currentUser || null;
+let currentPage = "home";
+let selectedPatientId = null;
 
-function safe(value) {
-  return String(value ?? "");
+function saveData(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({
+    patients,accounts,establishments,staff,accessRequests,
+    consultations,exams,currentUser
+  }));
 }
 
-function escapeHTML(value) {
-  return safe(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+function uid(prefix){
+  return prefix + "-" + Date.now() + "-" + Math.floor(Math.random()*10000);
 }
 
-function initials(name) {
-  return safe(name).trim().split(/\s+/).slice(0,2)
-    .map(part => part[0] || "")
-    .join("")
-    .toUpperCase() || "?";
+function patientID(){
+  return "MA-" + Math.random().toString(36).substring(2,7).toUpperCase()
+    + "-" + Date.now().toString().slice(-5);
 }
 
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
 
-// NAVIGATION
+function roleName(role){
+  return ({
+    admin:"Administrateur",
+    doctor:"Médecin",
+    nurse:"Infirmier",
+    lab:"Laborantin",
+    patient:"Patient"
+  })[role] || role;
+}
 
-function showPage(page) {
-  currentPage = page;
-  selectedId = null;
-  editingId = null;
+function getPatient(id){
+  return patients.find(p=>p.id===id);
+}
+
+function getAccount(id){
+  return accounts.find(a=>a.id===id);
+}
+
+function seedDemoAccounts(){
+  if(accounts.length) return;
+
+  accounts=[
+    {id:uid("ACC"),username:"admin",password:"admin123",role:"admin",name:"Administrateur"},
+    {id:uid("ACC"),username:"medecin",password:"doc123",role:"doctor",name:"Dr Démo"},
+    {id:uid("ACC"),username:"infirmier",password:"inf123",role:"nurse",name:"Infirmier Démo"},
+    {id:uid("ACC"),username:"laborantin",password:"lab123",role:"lab",name:"Laborantin Démo"}
+  ];
+  saveData();
+}
+seedDemoAccounts();
+
+/* =====================================
+   AFFICHAGE GÉNÉRAL
+===================================== */
+
+function render(){
+  const app=document.getElementById("app");
+  const logoutBtn=document.getElementById("logoutBtn");
+
+  if(!currentUser){
+    logoutBtn.classList.add("hidden");
+    renderLogin();
+    return;
+  }
+
+  logoutBtn.classList.remove("hidden");
+
+  let nav="";
+  if(currentUser.role!=="patient"){
+    nav=`
+      <nav>
+        <button class="${currentPage==="home"?"active":""}" onclick="go('home')">Accueil</button>
+        <button class="${currentPage==="patients"?"active":""}" onclick="go('patients')">Patients</button>
+        <button class="${currentPage==="records"?"active":""}" onclick="go('records')">Dossiers</button>
+        <button class="${currentPage==="establishments"?"active":""}" onclick="go('establishments')">Établissements</button>
+        <button class="${currentPage==="staff"?"active":""}" onclick="go('staff')">Professionnels</button>
+        <button class="${currentPage==="profile"?"active":""}" onclick="go('profile')">Profil</button>
+      </nav>`;
+  }
+
+  app.innerHTML=`
+    <div class="card">
+      <strong>${esc(currentUser.name)}</strong>
+      <span class="badge">${roleName(currentUser.role)}</span>
+    </div>
+    ${nav}
+    <div id="page"></div>
+  `;
+
+  if(currentUser.role==="patient"){
+    renderPatientSpace();
+    return;
+  }
+
+  if(currentUser.role==="admin"){
+    if(currentPage==="staff") return renderStaff();
+    if(currentPage==="establishments") return renderEstablishments();
+  }
+
+  if(currentPage==="home") renderHome();
+  else if(currentPage==="patients") renderPatients();
+  else if(currentPage==="records") renderRecords();
+  else if(currentPage==="profile") renderProfile();
+  else if(currentPage==="detail") renderPatientDetails();
+  else renderHome();
+}
+
+function go(page){
+  if(currentUser.role==="patient") return;
+  if(["staff","establishments"].includes(page) && currentUser.role!=="admin"){
+    alert("Accès réservé à l'administrateur.");
+    return;
+  }
+  currentPage=page;
   render();
 }
 
-function render() {
-  document.querySelectorAll(".nav button").forEach(button => {
-    button.classList.remove("active");
+/* =====================================
+   CONNEXION ET INSCRIPTION
+===================================== */
+
+function renderLogin(){
+  document.getElementById("app").innerHTML=`
+    <div class="auth">
+      <div class="card">
+        <h2>Connexion</h2>
+        <p class="muted">Accédez à votre espace MedicAccess.</p>
+        <form onsubmit="login(event)">
+          <label>Identifiant ou ID patient</label>
+          <input name="username" required>
+          <label>Mot de passe</label>
+          <input name="password" type="password" required>
+          <button class="btn" type="submit">Se connecter</button>
+        </form>
+        <div class="item">
+          <h3>Vous êtes patient ?</h3>
+          <button class="btn secondary" onclick="renderRegister()">Créer un compte patient</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Comptes de démonstration</h3>
+        <p class="muted">Ces comptes servent uniquement aux tests.</p>
+        <div class="item">Administrateur : <b>admin</b> / admin123
+          <button class="btn small secondary" onclick="demoLogin('admin')">Utiliser</button>
+        </div>
+        <div class="item">Médecin : <b>medecin</b> / doc123
+          <button class="btn small secondary" onclick="demoLogin('medecin')">Utiliser</button>
+        </div>
+        <div class="item">Infirmier : <b>infirmier</b> / inf123
+          <button class="btn small secondary" onclick="demoLogin('infirmier')">Utiliser</button>
+        </div>
+        <div class="item">Laborantin : <b>laborantin</b> / lab123
+          <button class="btn small secondary" onclick="demoLogin('laborantin')">Utiliser</button>
+        </div>
+      </div>
+      <div class="notice">Prototype de démonstration. Ne saisissez aucune vraie information médicale.</div>
+    </div>
+  `;
+}
+
+function login(event){
+  event.preventDefault();
+  const form=new FormData(event.target);
+  const username=String(form.get("username")).trim().toLowerCase();
+  const password=String(form.get("password"));
+
+  const account=accounts.find(a=>
+    (a.username.toLowerCase()===username || a.patientID===username.toUpperCase())
+    && a.password===password
+  );
+
+  if(!account){
+    alert("Identifiant ou mot de passe incorrect.");
+    return;
+  }
+
+  currentUser=account;
+  currentPage="home";
+  saveData();
+  render();
+}
+
+function demoLogin(username){
+  const account=accounts.find(a=>a.username===username);
+  if(!account) return;
+  currentUser=account;
+  currentPage="home";
+  saveData();
+  render();
+}
+
+function renderRegister(){
+  document.getElementById("app").innerHTML=`
+    <div class="auth card">
+      <h2>Créer un compte patient</h2>
+      <p class="muted">Un identifiant personnel sera généré automatiquement.</p>
+      <form onsubmit="registerPatient(event)">
+        <label>Nom complet</label>
+        <input name="name" required>
+        <label>Date de naissance</label>
+        <input name="birth" type="date" required>
+        <label>Sexe</label>
+        <select name="sex" required>
+          <option value="">Choisir</option>
+          <option>Masculin</option>
+          <option>Féminin</option>
+          <option>Autre</option>
+        </select>
+        <label>Téléphone</label>
+        <input name="phone">
+        <label>Nom d'utilisateur</label>
+        <input name="username" required>
+        <label>Mot de passe</label>
+        <input name="password" type="password" minlength="6" required>
+        <button class="btn" type="submit">Créer mon compte</button>
+        <button class="btn secondary" type="button" onclick="renderLogin()">Retour</button>
+      </form>
+    </div>
+  `;
+}
+
+function registerPatient(event){
+  event.preventDefault();
+  const f=new FormData(event.target);
+  const username=String(f.get("username")).trim().toLowerCase();
+
+  if(accounts.some(a=>a.username.toLowerCase()===username)){
+    alert("Ce nom d'utilisateur existe déjà.");
+    return;
+  }
+
+  const id=uid("PAT");
+  const newID=patientID();
+
+  const patient={
+    id,patientID:newID,
+    name:String(f.get("name")).trim(),
+    birth:f.get("birth"),
+    sex:f.get("sex"),
+    phone:String(f.get("phone")||""),
+    blood:"",
+    notes:"",
+    history:"",
+    allergies:"",
+    treatments:"",
+    created:new Date().toLocaleDateString()
+  };
+
+  patients.push(patient);
+
+  const account={
+    id:uid("ACC"),
+    username,
+    password:String(f.get("password")),
+    role:"patient",
+    name:patient.name,
+    patientRef:id,
+    patientID:newID
+  };
+
+  accounts.push(account);
+  currentUser=account;
+  saveData();
+  render();
+
+  alert("Compte créé. Votre identifiant patient est : "+newID);
+}
+
+/* =====================================
+   ESPACE PATIENT
+===================================== */
+
+function renderPatientSpace(){
+  const p=getPatient(currentUser.patientRef);
+  const page=document.getElementById("page");
+
+  if(!p){
+    page.innerHTML="<div class='card'>Dossier introuvable.</div>";
+    return;
+  }
+
+  const requests=accessRequests.filter(r=>r.patientId===p.id);
+
+  page.innerHTML=`
+    <div class="card">
+      <h2>Mon espace patient</h2>
+      <p>Bienvenue, ${esc(p.name)}.</p>
+      <p class="muted">Votre identifiant patient permanent :</p>
+      <h2>${esc(p.patientID)}</h2>
+      <button class="btn secondary" onclick="copyPatientID()">Copier mon ID</button>
+      <p class="notice">Votre ID permet à un professionnel de vous retrouver. Il ne lui donne pas automatiquement accès à votre dossier.</p>
+    </div>
+
+    <div class="card">
+      <h3>Mes informations</h3>
+      <p><b>Date de naissance :</b> ${esc(p.birth||"Non renseignée")}</p>
+      <p><b>Sexe :</b> ${esc(p.sex||"Non renseigné")}</p>
+      <p><b>Téléphone :</b> ${esc(p.phone||"Non renseigné")}</p>
+    </div>
+
+    <div class="card">
+      <h3>Demandes d'accès à mon dossier</h3>
+      ${requests.length?requests.map(r=>{
+        const acc=getAccount(r.professionalId);
+        return `
+          <div class="item">
+            <b>${esc(acc?.name||"Professionnel")}</b>
+            <p class="muted">${roleName(acc?.role||"Professionnel")} · ${esc(r.date)}</p>
+            <span class="badge ${r.status}">${r.status==="pending"?"En attente":r.status==="approved"?"Acceptée":"Refusée"}</span>
+            ${r.status==="pending"?`
+              <div class="actions">
+                <button class="btn green small" onclick="approveAccess('${r.id}')">Accepter</button>
+                <button class="btn danger small" onclick="refuseAccess('${r.id}')">Refuser</button>
+              </div>`:""}
+          </div>`;
+      }).join(""):"<p class='empty'>Aucune demande pour le moment.</p>"}
+    </div>
+
+    <div class="card">
+      <h3>Mes données médicales</h3>
+      <p><b>Groupe sanguin :</b> ${esc(p.blood||"Non renseigné")}</p>
+      <p><b>Antécédents :</b> ${esc(p.history||"Non renseignés")}</p>
+      <p><b>Allergies :</b> ${esc(p.allergies||"Non renseignées")}</p>
+      <p><b>Traitements :</b> ${esc(p.treatments||"Non renseignés")}</p>
+    </div>
+  `;
+}
+
+function copyPatientID(){
+  const p=getPatient(currentUser.patientRef);
+  if(!p)return;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(p.patientID).then(()=>alert("ID copié."));
+  }else{
+    alert("Votre ID : "+p.patientID);
+  }
+}
+
+function approveAccess(id){
+  const r=accessRequests.find(x=>x.id===id);
+  if(!r)return;
+  r.status="approved";
+  saveData();
+  render();
+}
+
+function refuseAccess(id){
+  const r=accessRequests.find(x=>x.id===id);
+  if(!r)return;
+  r.status="denied";
+  saveData();
+  render();
+}
+
+/* =====================================
+   TABLEAU DE BORD
+===================================== */
+
+function renderHome(){
+  const page=document.getElementById("page");
+  page.innerHTML=`
+    <h2>Tableau de bord</h2>
+    <div class="grid">
+      <div class="stat"><strong>${patients.length}</strong><span>Patients</span></div>
+      <div class="stat"><strong>${consultations.length}</strong><span>Consultations</span></div>
+      <div class="stat"><strong>${establishments.length}</strong><span>Établissements</span></div>
+      <div class="stat"><strong>${staff.length}</strong><span>Professionnels</span></div>
+    </div>
+    <div class="card" style="margin-top:15px">
+      <h3>Accès rapide</h3>
+      <button class="btn" onclick="go('patients')">Voir les patients</button>
+      <button class="btn secondary" onclick="go('records')">Consulter les dossiers</button>
+    </div>
+    <div class="notice">Les données affichées sont enregistrées uniquement sur ce navigateur. Ce prototype ne synchronise pas les données entre appareils.</div>
+  `;
+}
+
+/* =====================================
+   PATIENTS
+===================================== */
+
+function renderPatients(){
+  const page=document.getElementById("page");
+  page.innerHTML=`
+    <h2>Patients</h2>
+    <div class="card">
+      <label>Rechercher un patient par nom ou ID</label>
+      <input id="patientSearch" placeholder="Nom ou MA-..." oninput="filterPatients()">
+    </div>
+    <div id="patientList"></div>
+  `;
+  filterPatients();
+}
+
+function filterPatients(){
+  const search=(document.getElementById("patientSearch")?.value||"").toLowerCase();
+  const list=document.getElementById("patientList");
+  if(!list)return;
+
+  const results=patients.filter(p=>
+    p.name.toLowerCase().includes(search) ||
+    p.patientID.toLowerCase().includes(search)
+  );
+
+  list.innerHTML=results.length?results.map(p=>`
+    <div class="card">
+      <b>${esc(p.name)}</b>
+      <p class="muted">${esc(p.patientID)} · ${esc(p.birth||"Date inconnue")}</p>
+      <button class="btn small" onclick="requestAccessByPatient('${p.id}')">Demander l'accès</button>
+    </div>
+  `).join(""):"<div class='card empty'>Aucun patient trouvé.</div>";
+}
+
+function requestAccessByPatient(id){
+  const p=getPatient(id);
+  if(!p)return;
+  document.getElementById("page").innerHTML=`
+    <div class="card">
+      <h2>Demande d'accès</h2>
+      <p>Patient : <b>${esc(p.name)}</b></p>
+      <p>ID : ${esc(p.patientID)}</p>
+      <p class="notice">Le patient devra accepter votre demande avant que vous puissiez consulter les informations autorisées à votre rôle.</p>
+      <button class="btn" onclick="requestPatientAccess('${p.id}')">Envoyer la demande</button>
+      <button class="btn secondary" onclick="go('patients')">Retour</button>
+    </div>
+  `;
+}
+
+function requestPatientAccess(patientId){
+  const p=getPatient(patientId);
+  if(!p)return;
+
+  const existing=accessRequests.find(r=>
+    r.patientId===patientId &&
+    r.professionalId===currentUser.id &&
+    r.status!=="denied"
+  );
+
+  if(existing){
+    alert("Une demande existe déjà.");
+    return;
+  }
+
+  accessRequests.push({
+    id:uid("REQ"),
+    patientId,
+    professionalId:currentUser.id,
+    status:"pending",
+    date:new Date().toLocaleString()
   });
 
-  const nav = document.getElementById("nav-" + currentPage);
-
-  if (nav) {
-    nav.classList.add("active");
-  }
-
-  if (currentPage === "dashboard") renderDashboard();
-  if (currentPage === "patients") renderPatients();
-  if (currentPage === "records") renderRecords();
-  if (currentPage === "profile") renderProfile();
-  if (currentPage === "details") renderPatientDetails();
-  if (currentPage === "form") renderPatientForm();
-  if (currentPage === "consultation-form") renderConsultationForm();
-  if (currentPage === "establishments") renderEstablishments();
+  saveData();
+  alert("Demande envoyée. Le patient doit l'accepter.");
+  go("patients");
 }
 
+/* =====================================
+   DOSSIERS ET AUTORISATIONS
+===================================== */
 
-// TABLEAU DE BORD
-
-function renderDashboard() {
-  app.innerHTML = `
-    <h1>Tableau de bord</h1>
-    <p class="muted">Bienvenue sur MedicAccess.</p>
-
-    <div class="stats">
-      <div class="stat">
-        <strong>${patients.length}</strong>
-        <span>Patients enregistrés</span>
-      </div>
-
-      <div class="stat">
-        <strong>${consultations.length}</strong>
-        <span>Consultations</span>
-      </div>
-
-      <div class="stat">
-        <strong>${establishments.length}</strong>
-        <span>Établissements</span>
-      </div>
-
-      <div class="stat">
-        <strong>V0.4</strong>
-        <span>Version actuelle</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Accès rapide</h2>
-      <button class="full" onclick="newPatient()">+ Ajouter un patient</button>
-      <button class="full secondary" onclick="showPage('patients')">Consulter les patients</button>
-      <button class="full secondary" onclick="showPage('records')">Ouvrir les dossiers</button>
-      <button class="full secondary" onclick="showPage('establishments')">Gérer les établissements</button>
-    </div>
-
-    <div class="card">
-      <h2>Patients récents</h2>
-      ${
-        patients.length
-        ? patients.slice(-3).reverse().map(patientCard).join("")
-        : `<div class="empty">Aucun patient enregistré pour le moment.</div>`
-      }
-    </div>
-  `;
-}
-
-
-// AFFICHAGE DES PATIENTS
-
-function patientCard(patient) {
-  return `
-    <div class="patient">
-      <div class="patient-left">
-        <div class="avatar">${escapeHTML(initials(patient.name))}</div>
-        <div>
-          <div class="patient-name">${escapeHTML(patient.name)}</div>
-          <div class="muted">${escapeHTML(patient.birth || "Date de naissance non renseignée")}</div>
-        </div>
-      </div>
-
-      <button class="small secondary"
-        onclick="openPatient('${patient.id}')">
-        Ouvrir
-      </button>
-    </div>
-  `;
-}
-
-function renderPatients() {
-  app.innerHTML = `
-    <h1>Patients</h1>
-    <p class="muted">Gestion et consultation des patients.</p>
-
-    <button class="full" onclick="newPatient()">+ Ajouter un patient</button>
-
-    <input
-      id="searchPatient"
-      placeholder="Rechercher par nom ou prénom..."
-      oninput="filterPatients()"
-      autocomplete="off"
-    >
-
-    <div class="muted" id="searchCount"></div>
-
-    <div class="card" id="patientList">
-      ${
-        patients.length
-        ? patients.map(patientCard).join("")
-        : `<div class="empty">Aucun patient enregistré.</div>`
-      }
-    </div>
-  `;
-
-  updateSearchCount(patients.length);
-}
-
-function filterPatients() {
-  const query = document
-    .getElementById("searchPatient")
-    .value.trim().toLowerCase();
-
-  const filtered = patients.filter(patient =>
-    safe(patient.name).toLowerCase().includes(query)
+function renderRecords(){
+  const page=document.getElementById("page");
+  const approved=accessRequests.filter(r=>
+    r.professionalId===currentUser.id && r.status==="approved"
   );
 
-  document.getElementById("patientList").innerHTML =
-    filtered.length
-    ? filtered.map(patientCard).join("")
-    : `<div class="empty">Aucun patient trouvé.</div>`;
-
-  updateSearchCount(filtered.length);
-}
-
-function updateSearchCount(count) {
-  const element = document.getElementById("searchCount");
-
-  if (element) {
-    element.textContent =
-      count + (count > 1 ? " patients trouvés" : " patient trouvé");
-  }
-}
-
-
-// AJOUT ET MODIFICATION DES PATIENTS
-
-function newPatient() {
-  editingId = null;
-  currentPage = "form";
-  render();
-}
-
-function renderPatientForm() {
-  const patient = editingId
-    ? patients.find(item => item.id === editingId)
-    : null;
-
-  app.innerHTML = `
-    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
-
-    <h1>${patient ? "Modifier le patient" : "Nouveau patient"}</h1>
-
+  page.innerHTML=`
+    <h2>Dossiers accessibles</h2>
     <div class="card">
-      <form onsubmit="savePatient(event)">
-
-        <label>Nom et prénom</label>
-        <input id="pName" required value="${escapeHTML(patient?.name)}">
-
-        <label>Date de naissance</label>
-        <input id="pBirth" type="date" value="${escapeHTML(patient?.birth)}">
-
-        <label>Sexe</label>
-        <select id="pSex">
-          <option value="">Non renseigné</option>
-          <option ${patient?.sex === "Masculin" ? "selected" : ""}>Masculin</option>
-          <option ${patient?.sex === "Féminin" ? "selected" : ""}>Féminin</option>
-          <option ${patient?.sex === "Autre" ? "selected" : ""}>Autre</option>
-        </select>
-
-        <label>Groupe sanguin</label>
-        <select id="pBlood">
-          ${
-            ["Non renseigné","A+","A-","B+","B-","AB+","AB-","O+","O-"]
-            .map(value => `
-              <option ${patient?.blood === value ? "selected" : ""}>
-                ${value}
-              </option>
-            `).join("")
-          }
-        </select>
-
-        <label>Contact</label>
-        <input id="pContact" value="${escapeHTML(patient?.contact)}">
-
-        <label>Notes générales</label>
-        <textarea id="pNotes">${escapeHTML(patient?.notes)}</textarea>
-
-        <button class="full" type="submit">Enregistrer</button>
+      <h3>Rechercher par ID patient</h3>
+      <form onsubmit="searchPatientID(event)">
+        <input name="patientID" placeholder="Ex : MA-XXXXX-12345" required>
+        <button class="btn" type="submit">Rechercher</button>
       </form>
     </div>
-  `;
-}
-
-function savePatient(event) {
-  event.preventDefault();
-
-  const data = {
-    name: document.getElementById("pName").value.trim(),
-    birth: document.getElementById("pBirth").value,
-    sex: document.getElementById("pSex").value,
-    blood: document.getElementById("pBlood").value,
-    contact: document.getElementById("pContact").value.trim(),
-    notes: document.getElementById("pNotes").value.trim()
-  };
-
-  if (editingId) {
-    const index = patients.findIndex(item => item.id === editingId);
-
-    if (index !== -1) {
-      patients[index] = {...patients[index], ...data};
-    }
-
-    selectedId = editingId;
-    currentPage = "details";
-
-  } else {
-    const patient = {
-      id: String(Date.now()),
-      ...data
-    };
-
-    patients.push(patient);
-    selectedId = patient.id;
-    currentPage = "details";
-  }
-
-  saveData();
-  render();
-}
-
-
-// DOSSIERS PATIENTS
-
-function openPatient(id) {
-  selectedId = id;
-  currentPage = "details";
-  render();
-}
-
-function editPatient() {
-  editingId = selectedId;
-  currentPage = "form";
-  render();
-}
-
-function deletePatient() {
-  if (!confirm("Supprimer ce patient et ses consultations de démonstration ?")) return;
-
-  patients = patients.filter(patient => patient.id !== selectedId);
-
-  consultations = consultations.filter(
-    item => item.patientId !== selectedId
-  );
-
-  saveData();
-  showPage("patients");
-}
-
-function getPatientConsultations() {
-  return consultations
-    .filter(item => item.patientId === selectedId)
-    .sort((a,b) => safe(b.date).localeCompare(safe(a.date)));
-}
-
-function infoRow(label, value) {
-  return `
-    <div class="info-row">
-      <div class="info-label">${escapeHTML(label)}</div>
-      <div class="info-value">${escapeHTML(value || "Non renseigné")}</div>
-    </div>
-  `;
-}
-
-function sectionCard(title, content) {
-  return `
     <div class="card">
-      <div class="section-title">${escapeHTML(title)}</div>
-      ${content || `<div class="empty">Aucune information enregistrée.</div>`}
+      <h3>Patients ayant autorisé l'accès</h3>
+      ${approved.length?approved.map(r=>{
+        const p=getPatient(r.patientId);
+        return p?`
+          <div class="item">
+            <b>${esc(p.name)}</b>
+            <p class="muted">${esc(p.patientID)}</p>
+            <button class="btn small" onclick="openAuthorizedPatient('${p.id}')">Ouvrir le dossier</button>
+          </div>`:"";
+      }).join(""):"<p class='empty'>Aucun accès autorisé.</p>"}
     </div>
   `;
 }
 
-function renderPatientDetails() {
-  const patient = patients.find(item => item.id === selectedId);
+function searchPatientID(event){
+  event.preventDefault();
+  const id=String(new FormData(event.target).get("patientID")).trim().toUpperCase();
+  const p=patients.find(x=>x.patientID===id);
 
-  if (!patient) {
-    app.innerHTML = `<div class="empty">Patient introuvable.</div>`;
+  if(!p){
+    alert("Aucun patient trouvé avec cet ID.");
     return;
   }
 
-  const patientConsultations = getPatientConsultations();
-
-  const history = patientConsultations.map(item =>
-    item.history
-  ).filter(Boolean).join("\n\n");
-
-  const allergies = patientConsultations.map(item =>
-    item.allergies
-  ).filter(Boolean).join("\n\n");
-
-  const treatments = patientConsultations.map(item =>
-    item.treatment
-  ).filter(Boolean).join("\n\n");
-
-  const exams = patientConsultations.map(item =>
-    item.exams
-  ).filter(Boolean).join("\n\n");
-
-  app.innerHTML = `
-    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
-
-    <div class="card">
-      <div class="patient-left">
-        <div class="avatar">${escapeHTML(initials(patient.name))}</div>
-        <div>
-          <h1>${escapeHTML(patient.name)}</h1>
-          <span class="tag">Dossier patient</span>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="secondary small" onclick="editPatient()">Modifier l'identité</button>
-        <button class="danger small" onclick="deletePatient()">Supprimer</button>
-      </div>
-    </div>
-
-    ${sectionCard("1. Identité du patient", `
-      ${infoRow("Date de naissance", patient.birth)}
-      ${infoRow("Sexe", patient.sex)}
-      ${infoRow("Groupe sanguin", patient.blood)}
-      ${infoRow("Contact", patient.contact)}
-      ${infoRow("Notes générales", patient.notes)}
-    `)}
-
-    ${sectionCard("2. Antécédents médicaux",
-      infoRow("Antécédents enregistrés", history))}
-
-    ${sectionCard("3. Allergies",
-      infoRow("Allergies connues", allergies))}
-
-    ${sectionCard("4. Traitements",
-      infoRow("Traitements enregistrés", treatments))}
-
-    ${sectionCard("5. Examens",
-      infoRow("Examens et résultats", exams))}
-
-    <div class="card">
-      <div class="section-title">6. Consultations</div>
-
-      <p class="muted">Espace de saisie des nouvelles données médicales.</p>
-
-      <button class="full" onclick="newConsultation()">
-        + Ajouter une consultation
-      </button>
-
-      ${
-        patientConsultations.length
-        ? patientConsultations.map(consultationCard).join("")
-        : `<div class="empty">Aucune consultation enregistrée.</div>`
-      }
-    </div>
-
-    ${sectionCard("7. Historique",
-      infoRow("Chronologie des consultations",
-        patientConsultations.map(item =>
-          `${item.date || "Date inconnue"} : ${item.reason || "Consultation"}`
-        ).join("\n")
-      ))}
-  `;
+  requestAccessByPatient(p.id);
 }
 
-
-// CONSULTATIONS
-
-function consultationCard(item) {
-  const establishment = establishments.find(
-    e => e.id === item.establishmentId
+function hasAccess(patientId){
+  return accessRequests.some(r=>
+    r.patientId===patientId &&
+    r.professionalId===currentUser.id &&
+    r.status==="approved"
   );
-
-  const professional = staff.find(
-    person => person.id === item.professionalId
-  );
-
-  return `
-    <div class="consultation">
-      <strong>${escapeHTML(item.date || "Date non renseignée")}</strong>
-
-      <div class="muted">
-        ${escapeHTML(item.reason || "Motif non renseigné")}
-      </div>
-
-      <p>${escapeHTML(item.observations || "Aucune observation.")}</p>
-
-      <span class="tag">
-        ${escapeHTML(establishment?.name || "Établissement inconnu")}
-      </span>
-
-      <div class="muted" style="margin-top:8px">
-        Professionnel : ${escapeHTML(professional?.name || "Non renseigné")}
-      </div>
-    </div>
-  `;
 }
 
-function newConsultation() {
-  currentPage = "consultation-form";
+function openAuthorizedPatient(id){
+  if(!hasAccess(id)){
+    alert("Vous n'avez pas l'autorisation de consulter ce dossier.");
+    return;
+  }
+  selectedPatientId=id;
+  currentPage="detail";
   render();
 }
 
-function renderConsultationForm() {
-  const patient = patients.find(item => item.id === selectedId);
+/* =====================================
+   DÉTAILS DU DOSSIER PATIENT
+===================================== */
 
-  if (!patient) {
-    currentPage = "patients";
-    render();
+function renderPatientDetails(){
+  const page=document.getElementById("page");
+  const p=getPatient(selectedPatientId);
+
+  if(!p || !hasAccess(p.id)){
+    page.innerHTML="<div class='card'>Accès non autorisé.</div>";
     return;
   }
 
-  app.innerHTML = `
-    <span class="back" onclick="openPatient('${patient.id}')">← Retour au dossier</span>
+  const isDoctor=currentUser.role==="doctor";
+  const isNurse=currentUser.role==="nurse";
+  const isLab=currentUser.role==="lab";
 
-    <h1>Nouvelle consultation</h1>
-    <p class="muted">Patient : ${escapeHTML(patient.name)}</p>
+  const patientConsultations=consultations.filter(c=>c.patientId===p.id);
+  const patientExams=exams.filter(e=>e.patientId===p.id);
+
+  page.innerHTML=`
+    <button class="btn secondary" onclick="go('records')">← Retour aux dossiers</button>
+    <div class="card">
+      <h2>${esc(p.name)}</h2>
+      <span class="badge">${esc(p.patientID)}</span>
+      <p><b>Date de naissance :</b> ${esc(p.birth||"Non renseignée")}</p>
+      <p><b>Sexe :</b> ${esc(p.sex||"Non renseigné")}</p>
+      ${isDoctor||isNurse?`
+        <p><b>Groupe sanguin :</b> ${esc(p.blood||"Non renseigné")}</p>
+        <p><b>Allergies :</b> ${esc(p.allergies||"Non renseignées")}</p>
+        <p><b>Traitements :</b> ${esc(p.treatments||"Non renseignés")}</p>
+        <p><b>Antécédents :</b> ${esc(p.history||"Non renseignés")}</p>
+      `:""}
+    </div>
+
+    ${isDoctor?`
+      <div class="card">
+        <h3>Informations médicales</h3>
+        <form onsubmit="saveMedicalInfo(event,'${p.id}')">
+          <label>Groupe sanguin</label>
+          <input name="blood" value="${esc(p.blood)}">
+          <label>Antécédents médicaux</label>
+          <textarea name="history">${esc(p.history)}</textarea>
+          <label>Allergies</label>
+          <textarea name="allergies">${esc(p.allergies)}</textarea>
+          <label>Traitements</label>
+          <textarea name="treatments">${esc(p.treatments)}</textarea>
+          <button class="btn" type="submit">Enregistrer les informations</button>
+        </form>
+      </div>
+    `:""}
+
+    ${isDoctor?`
+      <div class="card">
+        <h3>Nouvelle consultation</h3>
+        <form onsubmit="addConsultation(event,'${p.id}')">
+          <label>Motif</label>
+          <input name="reason" required>
+          <label>Observations</label>
+          <textarea name="observations" required></textarea>
+          <label>Notes complémentaires</label>
+          <textarea name="notes"></textarea>
+          <button class="btn" type="submit">Enregistrer la consultation</button>
+        </form>
+      </div>
+    `:""}
+
+    ${isLab?`
+      <div class="card">
+        <h3>Ajouter un examen</h3>
+        <form onsubmit="addExam(event,'${p.id}')">
+          <label>Type d'examen</label>
+          <input name="type" required>
+          <label>Résultat ou référence du document fictif</label>
+          <textarea name="result" required></textarea>
+          <button class="btn" type="submit">Enregistrer l'examen</button>
+        </form>
+      </div>
+    `:""}
+
+    ${isNurse?`
+      <div class="card">
+        <h3>Note de suivi infirmier</h3>
+        <form onsubmit="addConsultation(event,'${p.id}')">
+          <label>Observations de suivi</label>
+          <textarea name="observations" required></textarea>
+          <input type="hidden" name="reason" value="Suivi infirmier">
+          <input type="hidden" name="notes" value="">
+          <button class="btn" type="submit">Enregistrer la note</button>
+        </form>
+      </div>
+    `:""}
 
     <div class="card">
-      <form onsubmit="saveConsultation(event)">
-
-        <label>Date de consultation</label>
-        <input
-          id="cDate"
-          type="date"
-          required
-          value="${new Date().toISOString().slice(0,10)}"
-        >
-
-        <label>Établissement</label>
-        <select id="cEstablishment" required>
-          <option value="">Choisir un établissement</option>
-          ${establishments.map(e => `
-            <option value="${e.id}">${escapeHTML(e.name)}</option>
-          `).join("")}
-        </select>
-
-        <label>Professionnel responsable</label>
-        <select id="cProfessional" required>
-          <option value="">Choisir un professionnel</option>
-          ${staff.map(person => `
-            <option value="${person.id}">
-              ${escapeHTML(person.name)} - ${escapeHTML(person.role)}
-            </option>
-          `).join("")}
-        </select>
-
-        <label>Motif de consultation</label>
-        <textarea id="cReason" placeholder="Motif de la consultation"></textarea>
-
-        <label>Observations</label>
-        <textarea id="cObservations" placeholder="Observations recueillies"></textarea>
-
-        <label>Constantes et mesures</label>
-        <textarea id="cVitals" placeholder="Données et mesures relevées"></textarea>
-
-        <label>Conclusion médicale</label>
-        <textarea id="cConclusion" placeholder="Conclusion enregistrée par le professionnel"></textarea>
-
-        <div class="section-title">Mise à jour des informations du dossier</div>
-
-        <label>Antécédents médicaux</label>
-        <textarea id="cHistory" placeholder="Antécédents médicaux relevés"></textarea>
-
-        <label>Allergies</label>
-        <textarea id="cAllergies" placeholder="Allergies et réactions connues"></textarea>
-
-        <label>Traitements et prescriptions</label>
-        <textarea id="cTreatment" placeholder="Traitements ou prescriptions enregistrés"></textarea>
-
-        <label>Examens et résultats</label>
-        <textarea id="cExams" placeholder="Examens réalisés et résultats disponibles"></textarea>
-
-        <label>Documents associés</label>
-        <textarea id="cDocuments" placeholder="Références ou descriptions des documents"></textarea>
-
-        <button class="full" type="submit">Enregistrer la consultation</button>
-
-        <button class="full secondary" type="button"
-          onclick="openPatient('${patient.id}')">
-          Annuler
-        </button>
-      </form>
+      <h3>Historique des consultations</h3>
+      ${patientConsultations.length?patientConsultations.map(c=>`
+        <div class="item">
+          <b>${esc(c.reason)}</b>
+          <p>${esc(c.observations)}</p>
+          <p class="muted">${esc(c.date)} · ${esc(c.professional)}</p>
+        </div>
+      `).join(""):"<p class='empty'>Aucune consultation enregistrée.</p>"}
     </div>
+
+    ${isDoctor||isLab?`
+      <div class="card">
+        <h3>Examens</h3>
+        ${patientExams.length?patientExams.map(e=>`
+          <div class="item">
+            <b>${esc(e.type)}</b>
+            <p>${esc(e.result)}</p>
+            <p class="muted">${esc(e.date)}</p>
+          </div>
+        `).join(""):"<p class='empty'>Aucun examen enregistré.</p>"}
+      </div>
+    `:""}
   `;
 }
 
-function saveConsultation(event) {
+function saveMedicalInfo(event,id){
   event.preventDefault();
-
-  const get = id => document.getElementById(id).value.trim();
-
-  const consultation = {
-    id: String(Date.now()),
-    patientId: selectedId,
-    date: get("cDate"),
-    establishmentId: get("cEstablishment"),
-    professionalId: get("cProfessional"),
-    reason: get("cReason"),
-    observations: get("cObservations"),
-    vitals: get("cVitals"),
-    conclusion: get("cConclusion"),
-    history: get("cHistory"),
-    allergies: get("cAllergies"),
-    treatment: get("cTreatment"),
-    exams: get("cExams"),
-    documents: get("cDocuments")
-  };
-
-  consultations.push(consultation);
+  if(currentUser.role!=="doctor")return;
+  const p=getPatient(id);
+  if(!p)return;
+  const f=new FormData(event.target);
+  p.blood=f.get("blood");
+  p.history=f.get("history");
+  p.allergies=f.get("allergies");
+  p.treatments=f.get("treatments");
   saveData();
-
-  currentPage = "details";
+  alert("Informations enregistrées.");
   render();
 }
 
-
-// DOSSIERS ET RECHERCHE
-
-function renderRecords() {
-  app.innerHTML = `
-    <h1>Dossiers médicaux</h1>
-    <p class="muted">Retrouver rapidement le dossier d'un patient.</p>
-
-    <input
-      id="searchRecords"
-      placeholder="Rechercher un patient par son nom..."
-      oninput="filterRecords()"
-      autocomplete="off"
-    >
-
-    <div class="muted" id="recordsCount"></div>
-
-    <div class="card" id="recordsList">
-      ${
-        patients.length
-        ? patients.map(patientCard).join("")
-        : `<div class="empty">Aucun dossier disponible.</div>`
-      }
-    </div>
-  `;
-
-  updateRecordsCount(patients.length);
+function addConsultation(event,id){
+  event.preventDefault();
+  if(!["doctor","nurse"].includes(currentUser.role))return;
+  const f=new FormData(event.target);
+  consultations.push({
+    id:uid("CONS"),
+    patientId:id,
+    reason:f.get("reason"),
+    observations:f.get("observations"),
+    notes:f.get("notes"),
+    professional:currentUser.name,
+    date:new Date().toLocaleString()
+  });
+  saveData();
+  alert("Note enregistrée.");
+  render();
 }
 
-function filterRecords() {
-  const query = document
-    .getElementById("searchRecords")
-    .value.trim().toLowerCase();
-
-  const filtered = patients.filter(patient =>
-    safe(patient.name).toLowerCase().includes(query)
-  );
-
-  document.getElementById("recordsList").innerHTML =
-    filtered.length
-    ? filtered.map(patientCard).join("")
-    : `<div class="empty">Aucun dossier trouvé.</div>`;
-
-  updateRecordsCount(filtered.length);
+function addExam(event,id){
+  event.preventDefault();
+  if(currentUser.role!=="lab")return;
+  const f=new FormData(event.target);
+  exams.push({
+    id:uid("EXAM"),
+    patientId:id,
+    type:f.get("type"),
+    result:f.get("result"),
+    date:new Date().toLocaleString()
+  });
+  saveData();
+  alert("Examen enregistré.");
+  render();
 }
 
-function updateRecordsCount(count) {
-  const element = document.getElementById("recordsCount");
+/* =====================================
+   ÉTABLISSEMENTS
+===================================== */
 
-  if (element) {
-    element.textContent =
-      count + (count > 1 ? " dossiers trouvés" : " dossier trouvé");
-  }
-}
+function renderEstablishments(){
+  const page=document.getElementById("page");
+  if(currentUser.role!=="admin")return;
 
-
-// ÉTABLISSEMENTS ET PERSONNEL
-
-function renderEstablishments() {
-  app.innerHTML = `
-    <h1>Établissements de santé</h1>
-    <p class="muted">Gestion des structures et du personnel médical.</p>
-
+  page.innerHTML=`
+    <h2>Établissements</h2>
     <div class="card">
-      <h2>Ajouter un établissement</h2>
-
+      <h3>Ajouter un établissement</h3>
       <form onsubmit="addEstablishment(event)">
-
-        <label>Nom de l'établissement</label>
-        <input id="eName" required placeholder="Ex : Hôpital Central">
-
-        <label>Type d'établissement</label>
-        <select id="eType">
+        <label>Nom</label>
+        <input name="name" required>
+        <label>Type</label>
+        <select name="type">
           <option>Hôpital</option>
           <option>Clinique</option>
           <option>Centre de santé</option>
           <option>Laboratoire</option>
           <option>Autre</option>
         </select>
-
-        <label>Localisation</label>
-        <input id="eLocation" placeholder="Ville, quartier...">
-
-        <label>Contact</label>
-        <input id="eContact" placeholder="Téléphone">
-
-        <button class="full" type="submit">
-          Enregistrer l'établissement
-        </button>
+        <label>Ville</label>
+        <input name="city">
+        <button class="btn">Ajouter</button>
       </form>
     </div>
-
     <div class="card">
-      <h2>Établissements enregistrés (${establishments.length})</h2>
-
-      ${
-        establishments.length
-        ? establishments.map(e => `
-          <div class="patient">
-            <div>
-              <strong>${escapeHTML(e.name)}</strong>
-              <div class="muted">
-                ${escapeHTML(e.type)} · ${escapeHTML(e.location)}
-              </div>
-              <div class="muted">${escapeHTML(e.contact)}</div>
-            </div>
-
-            <button class="danger small"
-              onclick="deleteEstablishment('${e.id}')">
-              Supprimer
-            </button>
-          </div>
-        `).join("")
-        : `<div class="empty">Aucun établissement enregistré.</div>`
-      }
-    </div>
-
-    <div class="card">
-      <h2>Ajouter un professionnel</h2>
-
-      <form onsubmit="addStaff(event)">
-
-        <label>Nom et prénom</label>
-        <input id="sName" required placeholder="Nom du professionnel">
-
-        <label>Fonction</label>
-        <select id="sRole">
-          <option>Médecin</option>
-          <option>Infirmier / Infirmière</option>
-          <option>Laborantin</option>
-          <option>Pharmacien</option>
-          <option>Autre</option>
-        </select>
-
-        <label>Service</label>
-        <input id="sDepartment" placeholder="Ex : Pédiatrie">
-
-        <label>Établissement de rattachement</label>
-        <select id="sEstablishment" required>
-          <option value="">Choisir un établissement</option>
-          ${establishments.map(e => `
-            <option value="${e.id}">${escapeHTML(e.name)}</option>
-          `).join("")}
-        </select>
-
-        <button class="full" type="submit">
-          Enregistrer le professionnel
-        </button>
-      </form>
-    </div>
-
-    <div class="card">
-      <h2>Personnel enregistré (${staff.length})</h2>
-
-      ${
-        staff.length
-        ? staff.map(person => {
-          const establishment = establishments.find(
-            e => e.id === person.establishmentId
-          );
-
-          return `
-            <div class="patient">
-              <div>
-                <strong>${escapeHTML(person.name)}</strong>
-
-                <div class="muted">
-                  ${escapeHTML(person.role)} · ${escapeHTML(person.department)}
-                </div>
-
-                <div class="muted">
-                  ${escapeHTML(establishment?.name || "Établissement inconnu")}
-                </div>
-              </div>
-
-              <button class="danger small"
-                onclick="deleteStaff('${person.id}')">
-                Supprimer
-              </button>
-            </div>
-          `;
-        }).join("")
-        : `<div class="empty">Aucun professionnel enregistré.</div>`
-      }
+      <h3>Liste des établissements</h3>
+      ${establishments.length?establishments.map(e=>`
+        <div class="item">
+          <b>${esc(e.name)}</b>
+          <p class="muted">${esc(e.type)} · ${esc(e.city)}</p>
+          <button class="btn danger small" onclick="deleteEstablishment('${e.id}')">Supprimer</button>
+        </div>
+      `).join(""):"<p class='empty'>Aucun établissement.</p>"}
     </div>
   `;
 }
 
-function addEstablishment(event) {
+function addEstablishment(event){
   event.preventDefault();
-
+  if(currentUser.role!=="admin")return;
+  const f=new FormData(event.target);
   establishments.push({
-    id: String(Date.now()),
-    name: document.getElementById("eName").value.trim(),
-    type: document.getElementById("eType").value,
-    location: document.getElementById("eLocation").value.trim(),
-    contact: document.getElementById("eContact").value.trim()
+    id:uid("ETAB"),
+    name:f.get("name"),
+    type:f.get("type"),
+    city:f.get("city")
   });
-
   saveData();
   render();
 }
 
-function addStaff(event) {
+function deleteEstablishment(id){
+  if(currentUser.role!=="admin")return;
+  if(!confirm("Supprimer cet établissement ?"))return;
+  establishments=establishments.filter(e=>e.id!==id);
+  saveData();
+  render();
+}
+
+/* =====================================
+   COMPTES PROFESSIONNELS
+===================================== */
+
+function renderStaff(){
+  const page=document.getElementById("page");
+  if(currentUser.role!=="admin")return;
+
+  page.innerHTML=`
+    <h2>Professionnels et comptes</h2>
+    <div class="card">
+      <h3>Créer un compte professionnel</h3>
+      <form onsubmit="addStaff(event)">
+        <label>Nom complet</label>
+        <input name="name" required>
+        <label>Nom d'utilisateur</label>
+        <input name="username" required>
+        <label>Mot de passe temporaire</label>
+        <input name="password" minlength="6" required>
+        <label>Fonction</label>
+        <select name="role">
+          <option value="doctor">Médecin</option>
+          <option value="nurse">Infirmier</option>
+          <option value="lab">Laborantin</option>
+        </select>
+        <label>Établissement</label>
+        <select name="establishment">
+          <option value="">Non affecté</option>
+          ${establishments.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}
+        </select>
+        <button class="btn">Créer le compte</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Comptes professionnels</h3>
+      ${staff.length?staff.map(s=>`
+        <div class="item">
+          <b>${esc(s.name)}</b>
+          <p class="muted">${roleName(s.role)} · ${esc(s.username)}</p>
+          <button class="btn danger small" onclick="deleteStaff('${s.id}')">Supprimer</button>
+        </div>
+      `).join(""):"<p class='empty'>Aucun compte professionnel créé ici.</p>"}
+    </div>
+  `;
+}
+
+function addStaff(event){
   event.preventDefault();
+  if(currentUser.role!=="admin")return;
+  const f=new FormData(event.target);
+  const username=String(f.get("username")).trim().toLowerCase();
 
-  staff.push({
-    id: String(Date.now()),
-    name: document.getElementById("sName").value.trim(),
-    role: document.getElementById("sRole").value,
-    department: document.getElementById("sDepartment").value.trim(),
-    establishmentId: document.getElementById("sEstablishment").value
-  });
-
-  saveData();
-  render();
-}
-
-function deleteEstablishment(id) {
-  const linkedStaff = staff.some(
-    person => person.establishmentId === id
-  );
-
-  if (linkedStaff) {
-    alert("Impossible de supprimer cet établissement : du personnel y est encore rattaché.");
+  if(accounts.some(a=>a.username.toLowerCase()===username)){
+    alert("Ce nom d'utilisateur est déjà utilisé.");
     return;
   }
 
-  if (!confirm("Supprimer cet établissement ?")) return;
+  const account={
+    id:uid("ACC"),
+    username,
+    password:String(f.get("password")),
+    role:f.get("role"),
+    name:String(f.get("name")).trim(),
+    establishment:f.get("establishment")
+  };
 
-  establishments = establishments.filter(e => e.id !== id);
+  accounts.push(account);
+  staff.push({
+    id:account.id,
+    name:account.name,
+    username:account.username,
+    role:account.role,
+    establishment:account.establishment
+  });
 
+  saveData();
+  alert("Compte professionnel créé.");
+  render();
+}
+
+function deleteStaff(id){
+  if(currentUser.role!=="admin")return;
+  if(!confirm("Supprimer ce compte professionnel ?"))return;
+  staff=staff.filter(s=>s.id!==id);
+  accounts=accounts.filter(a=>a.id!==id);
+  accessRequests=accessRequests.filter(r=>r.professionalId!==id);
   saveData();
   render();
 }
 
-function deleteStaff(id) {
-  if (!confirm("Supprimer ce professionnel ?")) return;
+/* =====================================
+   PROFIL ET DÉCONNEXION
+===================================== */
 
-  staff = staff.filter(person => person.id !== id);
-
-  saveData();
-  render();
-}
-
-
-// PROFIL
-
-function renderProfile() {
-  app.innerHTML = `
-    <h1>Profil</h1>
-
+function renderProfile(){
+  document.getElementById("page").innerHTML=`
     <div class="card">
-      <h2>MedicAccess</h2>
-
-      <p class="muted">
-        Prototype de gestion et de consultation des dossiers patients.
-      </p>
-
-      ${infoRow("Version", "0.4")}
-      ${infoRow("Stockage", "Local au navigateur")}
-      ${infoRow("Mode", "Démonstration")}
+      <h2>Mon profil</h2>
+      <p><b>Nom :</b> ${esc(currentUser.name)}</p>
+      <p><b>Identifiant :</b> ${esc(currentUser.username||currentUser.patientID)}</p>
+      <p><b>Fonction :</b> ${roleName(currentUser.role)}</p>
+      ${currentUser.establishment?`<p><b>Établissement :</b> ${esc(establishments.find(e=>e.id===currentUser.establishment)?.name||"Non trouvé")}</p>`:""}
     </div>
-
-    <div class="card">
-      <h3>Important</h3>
-
-      <p class="muted">
-        Cette version est un prototype. Elle n'est pas conçue pour stocker
-        des données médicales réelles. Les informations de démonstration
-        sont conservées sur cet appareil uniquement.
-      </p>
+    <div class="notice">
+      MedicAccess V0.5 est une démonstration locale. Une véritable application médicale devra utiliser un serveur sécurisé, des mots de passe chiffrés, une authentification fiable, des journaux d'accès et des autorisations contrôlées côté serveur.
     </div>
   `;
 }
 
+function logout(){
+  currentUser=null;
+  currentPage="home";
+  saveData();
+  render();
+}
 
-// LANCEMENT
+/* =====================================
+   DÉMARRAGE
+===================================== */
 
 render();
-
 </script>
 </body>
 </html>
