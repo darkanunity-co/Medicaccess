@@ -160,6 +160,10 @@ function render(){
  if(!authReady){logoutBtn.classList.add("hidden");app.innerHTML="<div class='auth card'>Connexion sécurisée…</div>";return;}
  if(!currentUser){logoutBtn.classList.add("hidden");renderLogin();return;}
  logoutBtn.classList.remove("hidden");
+ if(currentUser.role==="admin"){
+  app.innerHTML='<div class="card"><h2>MedicAccess · Administration</h2><p>Bonjour '+esc(currentUser.name)+'</p><span class="badge">Administrateur</span></div><div id="page"></div>';
+  renderAdminDashboard();return;
+ }
  if(currentUser.role!=="patient"){
   app.innerHTML='<div class="card"><h2>MedicAccess</h2><p>Bonjour '+esc(currentUser.name)+'</p><span class="badge">'+roleName(currentUser.role)+'</span></div><div id="page"></div>';
   renderProfessionalGate();return;
@@ -259,22 +263,88 @@ async function registerPatient(event){
 async function renderPatientSpace(){
  const p=getPatient(currentUser.patientRef),page=document.getElementById("page");if(!p){page.innerHTML="<div class='card'>Profil introuvable.</div>";return;}
  page.innerHTML="<div class='card'>Chargement du dossier médical…</div>";
- const [rq,mr,cs,es]=await Promise.all([
+ const [rq,mr,cs,es,ap]=await Promise.all([
   supabaseClient.from("access_requests").select("id,professional_id,status,requested_at").eq("patient_id",currentUser.id).order("requested_at",{ascending:false}),
   supabaseClient.from("medical_records").select("blood_group,medical_history,allergies,treatments,notes,updated_at").eq("patient_id",currentUser.id).maybeSingle(),
   supabaseClient.from("consultations").select("consultation_date,reason,observations,diagnosis,treatment_plan").eq("patient_id",currentUser.id).order("consultation_date",{ascending:false}),
-  supabaseClient.from("exams").select("exam_type,result,exam_date").eq("patient_id",currentUser.id).order("exam_date",{ascending:false})
+  supabaseClient.from("exams").select("exam_type,result,exam_date").eq("patient_id",currentUser.id).order("exam_date",{ascending:false}),
+  supabaseClient.from("professional_profiles").select("profession,license_number,establishment_name,verification_status").eq("user_id",currentUser.id).maybeSingle()
  ]);
- const err=[rq.error,mr.error,cs.error,es.error].find(Boolean);if(err){page.innerHTML="<div class='card notice'>Chargement impossible : "+esc(err.message)+"</div>";return;}
+ const err=[rq.error,mr.error,cs.error,es.error,ap.error].find(Boolean);if(err){page.innerHTML="<div class='card notice'>Chargement impossible : "+esc(err.message)+"</div>";return;}
  const m=mr.data||{},labels={pending:"En attente",approved:"Acceptée",rejected:"Refusée",revoked:"Révoquée"};
  let h="<div class='card'><h2>Mon espace patient</h2><p>Bienvenue, "+esc(p.name)+"</p><p>Identifiant de compte :</p><b>"+esc(p.patientID)+"</b><p><button class='btn secondary' onclick='copyPatientID()'>Copier mon identifiant</button></p><p class='notice'>Cet identifiant n'est pas une autorisation d'accès.</p></div>";
  h+="<div class='card'><h3>Mes informations personnelles</h3><p>Date de naissance : "+esc(p.birth||"Non renseignée")+"</p><p>Sexe : "+esc(p.sex||"Non renseigné")+"</p><p>Téléphone : "+esc(p.phone||"Non renseigné")+"</p></div>";
  h+="<div class='card'><h3>Mon dossier médical</h3><p><b>Groupe sanguin :</b> "+esc(m.blood_group||"Non renseigné")+"</p><p><b>Antécédents :</b><br>"+esc(m.medical_history||"Non renseignés")+"</p><p><b>Allergies :</b><br>"+esc(m.allergies||"Non renseignées")+"</p><p><b>Traitements :</b><br>"+esc(m.treatments||"Non renseignés")+"</p><p><b>Notes :</b><br>"+esc(m.notes||"Aucune note")+"</p><p class='muted'>Mise à jour : "+(m.updated_at?new Date(m.updated_at).toLocaleString("fr-FR"):"Aucune")+"</p></div>";
  h+="<div class='card'><h3>Historique des consultations</h3>"+(cs.data.length?cs.data.map(c=>"<div class='item'><b>"+esc(c.reason||"Consultation")+"</b><p>"+esc(c.observations||"")+"</p><p><b>Diagnostic :</b> "+esc(c.diagnosis||"Non renseigné")+"</p><p><b>Plan :</b> "+esc(c.treatment_plan||"Non renseigné")+"</p><p class='muted'>"+new Date(c.consultation_date).toLocaleString("fr-FR")+"</p></div>").join(""):"<p>Aucune consultation enregistrée.</p>")+"</div>";
  h+="<div class='card'><h3>Résultats des examens</h3>"+(es.data.length?es.data.map(e=>"<div class='item'><b>"+esc(e.exam_type)+"</b><p>"+esc(e.result||"Résultat non renseigné")+"</p><p class='muted'>"+new Date(e.exam_date).toLocaleString("fr-FR")+"</p></div>").join(""):"<p>Aucun examen enregistré.</p>")+"</div>";
+ if(ap.data){
+  const st={pending:"En attente de vérification",verified:"Vérifié",rejected:"Candidature refusée",suspended:"Accès professionnel suspendu"};
+  h+="<div class='card'><h3>Ma candidature professionnelle</h3><p><b>Profession :</b> "+esc(roleName(ap.data.profession))+"</p><p><b>Établissement :</b> "+esc(ap.data.establishment_name||"Non renseigné")+"</p><p><b>Référence professionnelle :</b> "+esc(ap.data.license_number||"Non renseignée")+"</p><span class='badge'>"+esc(st[ap.data.verification_status]||ap.data.verification_status)+"</span><p class='muted'>La validation est effectuée par un administrateur après vérification des justificatifs.</p></div>";
+ } else {
+  h+="<div class='card'><h3>Vous êtes un professionnel de santé ?</h3><p class='muted'>Déposez une candidature. Votre compte reste un compte patient tant que l'administrateur ne l'a pas vérifié.</p><form onsubmit='submitProfessionalApplication(event)'><label>Profession</label><select name='profession' required><option value=''>Choisir…</option><option value='doctor'>Médecin</option><option value='nurse'>Infirmier</option><option value='lab'>Laborantin</option></select><label>Numéro d'inscription ou référence professionnelle</label><input name='license_number' maxlength='120'><label>Établissement</label><input name='establishment_name' maxlength='180' required><button class='btn'>Envoyer ma candidature</button></form></div>";
+ }
  h+="<div class='card'><h3>Demandes d'accès à mon dossier</h3>";if(!rq.data.length)h+="<p>Aucune demande pour le moment.</p>";
  rq.data.forEach(r=>{h+="<div class='item'><b>Professionnel</b><p class='muted'>"+esc(r.professional_id)+"</p><p class='muted'>"+new Date(r.requested_at).toLocaleString("fr-FR")+"</p><span class='badge'>"+(labels[r.status]||esc(r.status))+"</span>";if(r.status==="pending")h+="<div class='actions'><button class='btn green small' onclick=\"respondAccess('"+r.id+"','approved')\">Accepter</button><button class='btn danger small' onclick=\"respondAccess('"+r.id+"','rejected')\">Refuser</button></div>";if(r.status==="approved")h+="<button class='btn danger small' onclick=\"respondAccess('"+r.id+"','revoked')\">Révoquer l'accès</button>";h+="</div>";});
  page.innerHTML=h+"</div>";
+}
+
+
+async function submitProfessionalApplication(event){
+ event.preventDefault();
+ if(!currentUser||currentUser.role!=="patient")return;
+ const f=new FormData(event.target);
+ const profession=String(f.get("profession")||"");
+ const license=String(f.get("license_number")||"").trim();
+ const establishment=String(f.get("establishment_name")||"").trim();
+ if(!["doctor","nurse","lab"].includes(profession)||!establishment){alert("Vérifiez les informations de candidature.");return;}
+ const result=await supabaseClient.from("professional_profiles").insert({user_id:currentUser.id,profession:profession,license_number:license||null,establishment_name:establishment});
+ if(result.error){alert("Candidature impossible : "+result.error.message);return;}
+ alert("Candidature envoyée. Votre compte reste en mode patient pendant la vérification.");
+ await renderPatientSpace();
+}
+
+async function renderAdminDashboard(){
+ const page=document.getElementById("page");
+ if(!currentUser||currentUser.role!=="admin"){page.innerHTML="<div class='card notice'>Accès administrateur requis.</div>";return;}
+ page.innerHTML="<div class='card'>Chargement des candidatures professionnelles…</div>";
+ const [apps,profiles]=await Promise.all([
+  supabaseClient.from("professional_profiles").select("user_id,profession,license_number,establishment_name,verification_status,created_at,updated_at").order("created_at",{ascending:false}),
+  supabaseClient.from("profiles").select("id,display_name,role")
+ ]);
+ if(!document.getElementById("page"))return;
+ const err=apps.error||profiles.error;
+ if(err){page.innerHTML="<div class='card notice'>Chargement impossible : "+esc(err.message)+"</div>";return;}
+ const names=new Map((profiles.data||[]).map(p=>[p.id,p.display_name||"Nom non renseigné"]));
+ const rows=apps.data||[];
+ const counts={pending:rows.filter(x=>x.verification_status==="pending").length,verified:rows.filter(x=>x.verification_status==="verified").length,rejected:rows.filter(x=>x.verification_status==="rejected").length,suspended:rows.filter(x=>x.verification_status==="suspended").length};
+ const statusLabels={pending:"En attente",verified:"Vérifié",rejected:"Refusé",suspended:"Suspendu"};
+ let h="<h2>Gestion des professionnels</h2><div class='grid'><div class='stat'><strong>"+counts.pending+"</strong><span>Candidatures en attente</span></div><div class='stat'><strong>"+counts.verified+"</strong><span>Professionnels vérifiés</span></div><div class='stat'><strong>"+counts.rejected+"</strong><span>Refusées</span></div><div class='stat'><strong>"+counts.suspended+"</strong><span>Suspendus</span></div></div>";
+ h+="<div class='notice' style='margin:14px 0'>La vérification doit être faite à partir de justificatifs fiables, en dehors de cette simple déclaration. Cet espace ne donne aucun accès aux dossiers médicaux.</div>";
+ for(const status of ["pending","verified","suspended","rejected"]){
+  const subset=rows.filter(x=>x.verification_status===status);
+  h+="<div class='card'><h3>"+statusLabels[status]+"</h3>";
+  if(!subset.length)h+="<p class='empty'>Aucun compte dans cette catégorie.</p>";
+  for(const x of subset){
+   const id=esc(x.user_id);
+   h+="<div class='item'><b>"+esc(names.get(x.user_id)||"Nom non renseigné")+"</b><p>"+esc(roleName(x.profession))+" · "+esc(x.establishment_name||"Établissement non renseigné")+"</p><p class='muted'>Référence : "+esc(x.license_number||"Non renseignée")+"</p><p class='muted'>ID compte : "+id+"</p><span class='badge "+(status==="pending"?"pending":status==="verified"?"approved":status==="rejected"?"denied":"")+"'>"+statusLabels[status]+"</span><div class='actions'>";
+   if(status==="pending")h+="<button class='btn green small' onclick=\"reviewProfessional('"+id+"','verified')\">Valider</button><button class='btn danger small' onclick=\"reviewProfessional('"+id+"','rejected')\">Refuser</button>";
+   if(status==="verified")h+="<button class='btn danger small' onclick=\"reviewProfessional('"+id+"','suspended')\">Suspendre</button>";
+   if(status==="suspended")h+="<button class='btn green small' onclick=\"reviewProfessional('"+id+"','verified')\">Réactiver</button>";
+   h+="</div></div>";
+  }
+  h+="</div>";
+ }
+ page.innerHTML=h;
+}
+
+async function reviewProfessional(userId,decision){
+ if(!currentUser||currentUser.role!=="admin")return;
+ const labels={verified:"valider",rejected:"refuser",suspended:"suspendre"};
+ if(!labels[decision]||!confirm("Confirmer : "+labels[decision]+" ce profil professionnel ?"))return;
+ const result=await supabaseClient.rpc("review_professional_application",{p_user_id:userId,p_decision:decision});
+ if(result.error){alert("Action refusée : "+result.error.message);return;}
+ alert("Statut professionnel mis à jour.");
+ await renderAdminDashboard();
 }
 
 async function respondAccess(id,status){
