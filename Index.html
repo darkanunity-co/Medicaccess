@@ -213,7 +213,7 @@ function go(page){
 ===================================== */
 
 function renderLogin(){
-  document.getElementById("app").innerHTML = '<div class="auth"><div class="card"><h2>Connexion</h2><p class="muted">Accédez à votre espace MedicAccess.</p><form onsubmit="login(event)"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" value="${esc(authEmail)}" required><label>Mot de passe</label><input name="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Se connecter</button></form><div class="item"><h3>Vous êtes patient ?</h3><button class="btn secondary" onclick="renderRegister()">Créer un compte patient</button></div>' + (authMessage ? '<p class="notice">' + esc(authMessage) + '</p>' : '') + (authMessage.toLowerCase().includes("email not confirmed") ? '<button class="btn secondary" type="button" onclick="resendConfirmation()">Renvoyer l’e-mail de confirmation</button>' : '') + '</div><div class="notice">Authentification via Supabase. Les anciens comptes de démonstration ont été désactivés. Les dossiers médicaux ne sont pas encore migrés : n’utilisez pas de vraies données médicales.</div></div>';
+  document.getElementById("app").innerHTML = '<div class="auth"><div class="card"><h2>Connexion</h2><p class="muted">Accédez à votre espace MedicAccess.</p><form onsubmit="login(event)"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" value="${esc(authEmail)}" required><label>Mot de passe</label><input name="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Se connecter</button></form><div class="item"><h3>Vous êtes patient ?</h3><button class="btn secondary" onclick="renderRegister()">Créer un compte patient</button></div>' + (authMessage ? '<p class="notice">' + esc(authMessage) + '</p>' : '') + (authMessage.toLowerCase().includes("email not confirmed") ? '<button class="btn secondary" type="button" onclick="resendConfirmation()">Renvoyer l’e-mail de confirmation</button>' : '') + '</div><div class="notice">Authentification via Supabase. Les anciens comptes de démonstration ont été désactivés. Les dossiers sont connectés à Supabase, mais MedicAccess reste un prototype non homologué : n’utilisez pas de vraies données médicales.</div></div>';
 }
 
 async function login(event){
@@ -330,7 +330,7 @@ function renderHome(){
       <button class="btn" onclick="go('patients')">Voir les patients</button>
       <button class="btn secondary" onclick="go('records')">Consulter les dossiers</button>
     </div>
-    <div class="notice">Les données affichées sont enregistrées uniquement sur ce navigateur. Ce prototype ne synchronise pas les données entre appareils.</div>
+    <div class="notice">Les modules historiques de démonstration restent locaux. Les dossiers médicaux authentifiés sont synchronisés via Supabase.</div>
   `;
 }
 
@@ -813,7 +813,7 @@ function renderProfile(){
       ${currentUser.establishment?`<p><b>Établissement :</b> ${esc(establishments.find(e=>e.id===currentUser.establishment)?.name||"Non trouvé")}</p>`:""}
     </div>
     <div class="notice">
-      MedicAccess V0.5 est une démonstration locale. Une véritable application médicale devra utiliser un serveur sécurisé, des mots de passe chiffrés, une authentification fiable, des journaux d'accès et des autorisations contrôlées côté serveur.
+      MedicAccess est encore un prototype. Avant tout usage réel, il faudra un audit de sécurité, des journaux d’accès, une vérification professionnelle fiable, des sauvegardes et une validation juridique et réglementaire.
     </div>
   `;
 }
