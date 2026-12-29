@@ -289,25 +289,51 @@ function renderPatients() {
   app.innerHTML = `
     <h1>Patients</h1>
     <p class="muted">Gestion et consultation des patients.</p>
+
     <button class="full" onclick="newPatient()">+ Ajouter un patient</button>
-    <input id="searchPatient" placeholder="Rechercher un patient..." oninput="filterPatients()">
+
+    <input
+      id="searchPatient"
+      placeholder="Rechercher par nom ou prénom..."
+      oninput="filterPatients()"
+      autocomplete="off"
+    >
+
+    <div class="muted" id="searchCount"></div>
+
     <div class="card" id="patientList">
       ${patients.length ? patients.map(patientCard).join("") :
         `<div class="empty">Aucun patient enregistré.</div>`}
     </div>
   `;
+  updateSearchCount(patients.length);
 }
 
 function filterPatients() {
-  const query = document.getElementById("searchPatient").value.toLowerCase();
+  const query = document
+    .getElementById("searchPatient")
+    .value
+    .trim()
+    .toLowerCase();
+
   const filtered = patients.filter(patient =>
-    safe(patient.name).toLowerCase().includes(query) ||
-    safe(patient.contact).toLowerCase().includes(query)
+    safe(patient.name).toLowerCase().includes(query)
   );
 
-  document.getElementById("patientList").innerHTML = filtered.length
-    ? filtered.map(patientCard).join("")
-    : `<div class="empty">Aucun résultat.</div>`;
+  document.getElementById("patientList").innerHTML =
+    filtered.length
+      ? filtered.map(patientCard).join("")
+      : `<div class="empty">Aucun patient trouvé.</div>`;
+
+  updateSearchCount(filtered.length);
+}
+
+function updateSearchCount(count) {
+  const element = document.getElementById("searchCount");
+  if (element) {
+    element.textContent =
+      count + (count > 1 ? " patients trouvés" : " patient trouvé");
+  }
 }
 
 function newPatient() {
@@ -622,12 +648,51 @@ function saveConsultation(event) {
 function renderRecords() {
   app.innerHTML = `
     <h1>Dossiers médicaux</h1>
-    <p class="muted">Accès aux dossiers individuels des patients.</p>
-    <div class="card">
+    <p class="muted">Retrouver rapidement le dossier d'un patient.</p>
+
+    <input
+      id="searchRecords"
+      placeholder="Rechercher un patient par son nom..."
+      oninput="filterRecords()"
+      autocomplete="off"
+    >
+
+    <div class="muted" id="recordsCount"></div>
+
+    <div class="card" id="recordsList">
       ${patients.length ? patients.map(patientCard).join("") :
         `<div class="empty">Aucun dossier disponible.</div>`}
     </div>
   `;
+
+  updateRecordsCount(patients.length);
+}
+
+function filterRecords() {
+  const query = document
+    .getElementById("searchRecords")
+    .value
+    .trim()
+    .toLowerCase();
+
+  const filtered = patients.filter(patient =>
+    safe(patient.name).toLowerCase().includes(query)
+  );
+
+  document.getElementById("recordsList").innerHTML =
+    filtered.length
+      ? filtered.map(patientCard).join("")
+      : `<div class="empty">Aucun dossier trouvé.</div>`;
+
+  updateRecordsCount(filtered.length);
+}
+
+function updateRecordsCount(count) {
+  const element = document.getElementById("recordsCount");
+  if (element) {
+    element.textContent =
+      count + (count > 1 ? " dossiers trouvés" : " dossier trouvé");
+  }
 }
 
 function renderProfile() {
