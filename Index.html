@@ -80,6 +80,7 @@ nav button.active{background:var(--primary);color:white;border-color:var(--prima
 ===================================== */
 const SUPABASE_URL = "https://gjkujrzdgzrazrcjzfli.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8QKDnRkdNDlK8-XUT6oR8w_emGCaa5v";
+const MEDICACCESS_SITE_URL = "https://darkanunity-co.github.io/Medicaccess/";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
 /* =====================================
@@ -103,6 +104,7 @@ let currentPage = "home";
 let selectedPatientId = null;
 let authReady = false;
 let authMessage = "";
+let authEmail = "";
 let authStateVersion = 0;
 function saveData(){
   // Conserve les anciennes données locales pour une migration ultérieure, sans conserver les anciens mots de passe.
@@ -220,7 +222,7 @@ function go(page){
 ===================================== */
 
 function renderLogin(){
-  document.getElementById("app").innerHTML = '<div class="auth"><div class="card"><h2>Connexion</h2><p class="muted">Accédez à votre espace MedicAccess.</p><form onsubmit="login(event)"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" required><label>Mot de passe</label><input name="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Se connecter</button></form><div class="item"><h3>Vous êtes patient ?</h3><button class="btn secondary" onclick="renderRegister()">Créer un compte patient</button></div>' + (authMessage ? '<p class="notice">' + esc(authMessage) + '</p>' : '') + '</div><div class="notice">Authentification via Supabase. Les anciens comptes de démonstration ont été désactivés. Les dossiers médicaux ne sont pas encore migrés : n’utilisez pas de vraies données médicales.</div></div>';
+  document.getElementById("app").innerHTML = '<div class="auth"><div class="card"><h2>Connexion</h2><p class="muted">Accédez à votre espace MedicAccess.</p><form onsubmit="login(event)"><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" value="${esc(authEmail)}" required><label>Mot de passe</label><input name="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Se connecter</button></form><div class="item"><h3>Vous êtes patient ?</h3><button class="btn secondary" onclick="renderRegister()">Créer un compte patient</button></div>' + (authMessage ? '<p class="notice">' + esc(authMessage) + '</p>' : '') + (authMessage.toLowerCase().includes("email not confirmed") ? '<button class="btn secondary" type="button" onclick="resendConfirmation()">Renvoyer l’e-mail de confirmation</button>' : '') + '</div><div class="notice">Authentification via Supabase. Les anciens comptes de démonstration ont été désactivés. Les dossiers médicaux ne sont pas encore migrés : n’utilisez pas de vraies données médicales.</div></div>';
 }
 
 async function login(event){
@@ -230,12 +232,20 @@ async function login(event){
   const email = String(form.get("email") || "").trim().toLowerCase();
   const password = String(form.get("password") || "");
   const result = await supabaseClient.auth.signInWithPassword({ email, password });
-  if(result.error){ authMessage = result.error.message || "Connexion impossible."; renderLogin(); return; }
+  if(result.error){ authEmail = email; authMessage = result.error.message || "Connexion impossible."; renderLogin(); return; }
   await handleAuthSession(result.data.session);
 }
 
 function renderRegister(){
   document.getElementById("app").innerHTML = '<div class="auth card"><h2>Créer un compte patient</h2><p class="muted">Votre compte sera créé avec Supabase Auth.</p><form onsubmit="registerPatient(event)"><label>Nom complet</label><input name="name" autocomplete="name" required><label>Adresse e-mail</label><input name="email" type="email" autocomplete="email" required><label>Mot de passe</label><input name="password" type="password" autocomplete="new-password" minlength="8" required><button class="btn" type="submit">Créer mon compte</button><button class="btn secondary" type="button" onclick="renderLogin()">Retour</button></form>' + (authMessage ? '<p class="notice">' + esc(authMessage) + '</p>' : '') + '</div>';
+}
+
+async function resendConfirmation(){
+  const email = String(authEmail || "").trim().toLowerCase();
+  if(!email){ authMessage = "Saisissez votre adresse e-mail."; renderLogin(); return; }
+  const result = await supabaseClient.auth.resend({ type: "signup", email, options: { emailRedirectTo: MEDICACCESS_SITE_URL } });
+  authMessage = result.error ? (result.error.message || "Impossible de renvoyer le message.") : "Un nouvel e-mail de confirmation a été envoyé. Vérifiez aussi vos courriers indésirables.";
+  renderLogin();
 }
 
 async function registerPatient(event){
@@ -245,7 +255,7 @@ async function registerPatient(event){
   const name = String(f.get("name") || "").trim();
   const email = String(f.get("email") || "").trim().toLowerCase();
   const password = String(f.get("password") || "");
-  const result = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name } } });
+  const result = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: MEDICACCESS_SITE_URL } });
   if(result.error){ authMessage = result.error.message || "Création du compte impossible."; renderRegister(); return; }
   if(result.data.session){ await handleAuthSession(result.data.session); alert("Compte patient créé. Votre profil est lié à Supabase."); }
   else { authMessage = "Compte créé. Consultez votre e-mail pour confirmer l’adresse, puis connectez-vous."; renderLogin(); }
