@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MedicAccess</title>
+<title>MedicAccess V0.4</title>
+
 <style>
 :root {
   --primary:#087f8c;
@@ -15,13 +16,16 @@
   --border:#e1eaec;
   --red:#c0392b;
 }
+
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   font-family:Arial,sans-serif;
   background:var(--bg);
   color:var(--dark);
 }
+
 header {
   background:var(--white);
   padding:17px 20px;
@@ -33,14 +37,32 @@ header {
   top:0;
   z-index:5;
 }
-.logo { font-size:21px; font-weight:bold; color:var(--primary); }
+
+.logo {
+  font-size:21px;
+  font-weight:bold;
+  color:var(--primary);
+}
+
 .logo span { color:var(--dark); }
-main { padding:20px; max-width:850px; margin:auto; padding-bottom:90px; }
+
+main {
+  padding:20px;
+  max-width:850px;
+  margin:auto;
+  padding-bottom:100px;
+}
+
 h1 { font-size:23px; margin:5px 0 8px; }
 h2 { font-size:18px; margin:0 0 14px; }
 h3 { font-size:15px; margin:0 0 8px; }
 p { line-height:1.5; }
-.muted { color:var(--muted); font-size:13px; }
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
 .card {
   background:var(--white);
   padding:17px;
@@ -48,20 +70,32 @@ p { line-height:1.5; }
   margin:13px 0;
   border:1px solid var(--border);
 }
+
 .stats {
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:12px;
   margin:18px 0;
 }
+
 .stat {
   background:white;
   padding:17px;
   border-radius:13px;
   border:1px solid var(--border);
 }
-.stat strong { display:block; font-size:25px; color:var(--primary); }
-.stat span { font-size:12px; color:var(--muted); }
+
+.stat strong {
+  display:block;
+  font-size:25px;
+  color:var(--primary);
+}
+
+.stat span {
+  font-size:12px;
+  color:var(--muted);
+}
+
 button {
   border:0;
   border-radius:9px;
@@ -71,10 +105,27 @@ button {
   background:var(--primary);
   color:white;
 }
-button.secondary { background:#e7f2f3; color:var(--primary); }
-button.danger { background:#fae9e7; color:var(--red); }
-button.small { padding:8px 10px; font-size:12px; }
-button.full { width:100%; margin-top:10px; }
+
+button.secondary {
+  background:#e7f2f3;
+  color:var(--primary);
+}
+
+button.danger {
+  background:#fae9e7;
+  color:var(--red);
+}
+
+button.small {
+  padding:8px 10px;
+  font-size:12px;
+}
+
+button.full {
+  width:100%;
+  margin-top:10px;
+}
+
 input, select, textarea {
   width:100%;
   padding:12px;
@@ -84,8 +135,17 @@ input, select, textarea {
   font:inherit;
   background:white;
 }
-textarea { min-height:85px; resize:vertical; }
-label { font-size:13px; font-weight:bold; }
+
+textarea {
+  min-height:85px;
+  resize:vertical;
+}
+
+label {
+  font-size:13px;
+  font-weight:bold;
+}
+
 .patient {
   display:flex;
   justify-content:space-between;
@@ -94,15 +154,31 @@ label { font-size:13px; font-weight:bold; }
   padding:14px 0;
   border-bottom:1px solid var(--border);
 }
+
 .patient:last-child { border-bottom:0; }
+
 .patient-name { font-weight:bold; }
+
 .avatar {
-  width:42px; height:42px; border-radius:50%;
-  background:#e2f2f3; color:var(--primary);
-  display:flex; align-items:center; justify-content:center;
-  font-weight:bold; flex-shrink:0;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#e2f2f3;
+  color:var(--primary);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  flex-shrink:0;
 }
-.patient-left { display:flex; align-items:center; gap:12px; }
+
+.patient-left {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+
 .nav {
   position:fixed;
   bottom:0;
@@ -112,16 +188,24 @@ label { font-size:13px; font-weight:bold; }
   border-top:1px solid var(--border);
   display:flex;
   justify-content:space-around;
-  padding:10px 3px;
+  padding:9px 2px;
   z-index:10;
 }
+
 .nav button {
   background:transparent;
   color:var(--muted);
-  padding:8px 5px;
-  font-size:11px;
+  padding:9px 3px;
+  font-size:10px;
+  flex:1;
+  border-radius:0;
 }
-.nav button.active { color:var(--primary); }
+
+.nav button.active {
+  color:var(--primary);
+  font-weight:bold;
+}
+
 .back {
   color:var(--primary);
   font-weight:bold;
@@ -129,6 +213,7 @@ label { font-size:13px; font-weight:bold; }
   margin-bottom:18px;
   display:inline-block;
 }
+
 .section-title {
   font-size:12px;
   color:var(--primary);
@@ -137,19 +222,33 @@ label { font-size:13px; font-weight:bold; }
   letter-spacing:.6px;
   margin:22px 0 8px;
 }
+
 .info-row {
   padding:10px 0;
   border-bottom:1px solid var(--border);
 }
+
 .info-row:last-child { border:0; }
-.info-label { color:var(--muted); font-size:12px; margin-bottom:5px; }
-.info-value { font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.info-label {
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:5px;
+}
+
+.info-value {
+  font-size:14px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
 .empty {
   text-align:center;
   color:var(--muted);
   padding:22px 8px;
   font-size:13px;
 }
+
 .tag {
   display:inline-block;
   padding:5px 9px;
@@ -158,8 +257,14 @@ label { font-size:13px; font-weight:bold; }
   border-radius:20px;
   font-size:11px;
 }
-.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-.hidden { display:none !important; }
+
+.actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
 .consultation {
   border-left:3px solid var(--primary);
   padding:12px;
@@ -167,18 +272,14 @@ label { font-size:13px; font-weight:bold; }
   background:#f7fbfb;
   border-radius:0 9px 9px 0;
 }
-  let establishments = JSON.parse(
-  localStorage.getItem("medicaccess_establishments") || "[]"
-);
 
-let staff = JSON.parse(
-  localStorage.getItem("medicaccess_staff") || "[]"
-);
 @media(min-width:650px) {
   .stats { grid-template-columns:repeat(4,1fr); }
+  .nav button { font-size:12px; }
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -189,35 +290,40 @@ let staff = JSON.parse(
 <main id="app"></main>
 
 <nav class="nav">
-  <button id="nav-dashboard" onclick="showPage('dashboard')">
-    Accueil
-  </button>
-
-  <button id="nav-patients" onclick="showPage('patients')">
-    Patients
-  </button>
-
-  <button id="nav-records" onclick="showPage('records')">
-    Dossiers
-  </button>
-
-  <button id="nav-establishments" onclick="showPage('establishments')">
-    Établissements
-  </button>
-
-  <button id="nav-profile" onclick="showPage('profile')">
-    Profil
-  </button>
+  <button id="nav-dashboard" onclick="showPage('dashboard')">Accueil</button>
+  <button id="nav-patients" onclick="showPage('patients')">Patients</button>
+  <button id="nav-records" onclick="showPage('records')">Dossiers</button>
+  <button id="nav-establishments" onclick="showPage('establishments')">Établissements</button>
+  <button id="nav-profile" onclick="showPage('profile')">Profil</button>
 </nav>
+
 <script>
 const app = document.getElementById("app");
 
-let patients = JSON.parse(localStorage.getItem("medicaccess_patients") || "[]");
-let consultations = JSON.parse(localStorage.getItem("medicaccess_consultations") || "[]");
+// DONNÉES LOCALES
+
+let patients = JSON.parse(
+  localStorage.getItem("medicaccess_patients") || "[]"
+);
+
+let consultations = JSON.parse(
+  localStorage.getItem("medicaccess_consultations") || "[]"
+);
+
+let establishments = JSON.parse(
+  localStorage.getItem("medicaccess_establishments") || "[]"
+);
+
+let staff = JSON.parse(
+  localStorage.getItem("medicaccess_staff") || "[]"
+);
 
 let currentPage = "dashboard";
 let selectedId = null;
 let editingId = null;
+
+
+// SAUVEGARDE
 
 function saveData() {
   localStorage.setItem(
@@ -241,21 +347,32 @@ function saveData() {
   );
 }
 
+
+// OUTILS
+
 function safe(value) {
   return String(value ?? "");
 }
 
 function escapeHTML(value) {
   return safe(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#039;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
   })[char]);
 }
 
 function initials(name) {
   return safe(name).trim().split(/\s+/).slice(0,2)
-    .map(part => part[0] || "").join("").toUpperCase() || "?";
+    .map(part => part[0] || "")
+    .join("")
+    .toUpperCase() || "?";
 }
+
+
+// NAVIGATION
 
 function showPage(page) {
   currentPage = page;
@@ -267,11 +384,13 @@ function showPage(page) {
 function render() {
   document.querySelectorAll(".nav button").forEach(button => {
     button.classList.remove("active");
-    if (currentPage === "establishments") renderEstablishments();
   });
 
   const nav = document.getElementById("nav-" + currentPage);
-  if (nav) nav.classList.add("active");
+
+  if (nav) {
+    nav.classList.add("active");
+  }
 
   if (currentPage === "dashboard") renderDashboard();
   if (currentPage === "patients") renderPatients();
@@ -283,16 +402,34 @@ function render() {
   if (currentPage === "establishments") renderEstablishments();
 }
 
+
+// TABLEAU DE BORD
+
 function renderDashboard() {
   app.innerHTML = `
     <h1>Tableau de bord</h1>
     <p class="muted">Bienvenue sur MedicAccess.</p>
 
     <div class="stats">
-      <div class="stat"><strong>${patients.length}</strong><span>Patients enregistrés</span></div>
-      <div class="stat"><strong>${consultations.length}</strong><span>Consultations</span></div>
-      <div class="stat"><strong>${patients.length}</strong><span>Dossiers patients</span></div>
-      <div class="stat"><strong>V0.3</strong><span>Version actuelle</span></div>
+      <div class="stat">
+        <strong>${patients.length}</strong>
+        <span>Patients enregistrés</span>
+      </div>
+
+      <div class="stat">
+        <strong>${consultations.length}</strong>
+        <span>Consultations</span>
+      </div>
+
+      <div class="stat">
+        <strong>${establishments.length}</strong>
+        <span>Établissements</span>
+      </div>
+
+      <div class="stat">
+        <strong>V0.4</strong>
+        <span>Version actuelle</span>
+      </div>
     </div>
 
     <div class="card">
@@ -300,15 +437,22 @@ function renderDashboard() {
       <button class="full" onclick="newPatient()">+ Ajouter un patient</button>
       <button class="full secondary" onclick="showPage('patients')">Consulter les patients</button>
       <button class="full secondary" onclick="showPage('records')">Ouvrir les dossiers</button>
+      <button class="full secondary" onclick="showPage('establishments')">Gérer les établissements</button>
     </div>
 
     <div class="card">
       <h2>Patients récents</h2>
-      ${patients.length ? patients.slice(-3).reverse().map(patientCard).join("") :
-        `<div class="empty">Aucun patient enregistré pour le moment.</div>`}
+      ${
+        patients.length
+        ? patients.slice(-3).reverse().map(patientCard).join("")
+        : `<div class="empty">Aucun patient enregistré pour le moment.</div>`
+      }
     </div>
   `;
 }
+
+
+// AFFICHAGE DES PATIENTS
 
 function patientCard(patient) {
   return `
@@ -320,7 +464,11 @@ function patientCard(patient) {
           <div class="muted">${escapeHTML(patient.birth || "Date de naissance non renseignée")}</div>
         </div>
       </div>
-      <button class="small secondary" onclick="openPatient('${patient.id}')">Ouvrir</button>
+
+      <button class="small secondary"
+        onclick="openPatient('${patient.id}')">
+        Ouvrir
+      </button>
     </div>
   `;
 }
@@ -342,12 +490,490 @@ function renderPatients() {
     <div class="muted" id="searchCount"></div>
 
     <div class="card" id="patientList">
-      ${patients.length ? patients.map(patientCard).join("") :
-        `<div class="empty">Aucun patient enregistré.</div>`}
+      ${
+        patients.length
+        ? patients.map(patientCard).join("")
+        : `<div class="empty">Aucun patient enregistré.</div>`
+      }
     </div>
   `;
+
   updateSearchCount(patients.length);
 }
+
+function filterPatients() {
+  const query = document
+    .getElementById("searchPatient")
+    .value.trim().toLowerCase();
+
+  const filtered = patients.filter(patient =>
+    safe(patient.name).toLowerCase().includes(query)
+  );
+
+  document.getElementById("patientList").innerHTML =
+    filtered.length
+    ? filtered.map(patientCard).join("")
+    : `<div class="empty">Aucun patient trouvé.</div>`;
+
+  updateSearchCount(filtered.length);
+}
+
+function updateSearchCount(count) {
+  const element = document.getElementById("searchCount");
+
+  if (element) {
+    element.textContent =
+      count + (count > 1 ? " patients trouvés" : " patient trouvé");
+  }
+}
+
+
+// AJOUT ET MODIFICATION DES PATIENTS
+
+function newPatient() {
+  editingId = null;
+  currentPage = "form";
+  render();
+}
+
+function renderPatientForm() {
+  const patient = editingId
+    ? patients.find(item => item.id === editingId)
+    : null;
+
+  app.innerHTML = `
+    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
+
+    <h1>${patient ? "Modifier le patient" : "Nouveau patient"}</h1>
+
+    <div class="card">
+      <form onsubmit="savePatient(event)">
+
+        <label>Nom et prénom</label>
+        <input id="pName" required value="${escapeHTML(patient?.name)}">
+
+        <label>Date de naissance</label>
+        <input id="pBirth" type="date" value="${escapeHTML(patient?.birth)}">
+
+        <label>Sexe</label>
+        <select id="pSex">
+          <option value="">Non renseigné</option>
+          <option ${patient?.sex === "Masculin" ? "selected" : ""}>Masculin</option>
+          <option ${patient?.sex === "Féminin" ? "selected" : ""}>Féminin</option>
+          <option ${patient?.sex === "Autre" ? "selected" : ""}>Autre</option>
+        </select>
+
+        <label>Groupe sanguin</label>
+        <select id="pBlood">
+          ${
+            ["Non renseigné","A+","A-","B+","B-","AB+","AB-","O+","O-"]
+            .map(value => `
+              <option ${patient?.blood === value ? "selected" : ""}>
+                ${value}
+              </option>
+            `).join("")
+          }
+        </select>
+
+        <label>Contact</label>
+        <input id="pContact" value="${escapeHTML(patient?.contact)}">
+
+        <label>Notes générales</label>
+        <textarea id="pNotes">${escapeHTML(patient?.notes)}</textarea>
+
+        <button class="full" type="submit">Enregistrer</button>
+      </form>
+    </div>
+  `;
+}
+
+function savePatient(event) {
+  event.preventDefault();
+
+  const data = {
+    name: document.getElementById("pName").value.trim(),
+    birth: document.getElementById("pBirth").value,
+    sex: document.getElementById("pSex").value,
+    blood: document.getElementById("pBlood").value,
+    contact: document.getElementById("pContact").value.trim(),
+    notes: document.getElementById("pNotes").value.trim()
+  };
+
+  if (editingId) {
+    const index = patients.findIndex(item => item.id === editingId);
+
+    if (index !== -1) {
+      patients[index] = {...patients[index], ...data};
+    }
+
+    selectedId = editingId;
+    currentPage = "details";
+
+  } else {
+    const patient = {
+      id: String(Date.now()),
+      ...data
+    };
+
+    patients.push(patient);
+    selectedId = patient.id;
+    currentPage = "details";
+  }
+
+  saveData();
+  render();
+}
+
+
+// DOSSIERS PATIENTS
+
+function openPatient(id) {
+  selectedId = id;
+  currentPage = "details";
+  render();
+}
+
+function editPatient() {
+  editingId = selectedId;
+  currentPage = "form";
+  render();
+}
+
+function deletePatient() {
+  if (!confirm("Supprimer ce patient et ses consultations de démonstration ?")) return;
+
+  patients = patients.filter(patient => patient.id !== selectedId);
+
+  consultations = consultations.filter(
+    item => item.patientId !== selectedId
+  );
+
+  saveData();
+  showPage("patients");
+}
+
+function getPatientConsultations() {
+  return consultations
+    .filter(item => item.patientId === selectedId)
+    .sort((a,b) => safe(b.date).localeCompare(safe(a.date)));
+}
+
+function infoRow(label, value) {
+  return `
+    <div class="info-row">
+      <div class="info-label">${escapeHTML(label)}</div>
+      <div class="info-value">${escapeHTML(value || "Non renseigné")}</div>
+    </div>
+  `;
+}
+
+function sectionCard(title, content) {
+  return `
+    <div class="card">
+      <div class="section-title">${escapeHTML(title)}</div>
+      ${content || `<div class="empty">Aucune information enregistrée.</div>`}
+    </div>
+  `;
+}
+
+function renderPatientDetails() {
+  const patient = patients.find(item => item.id === selectedId);
+
+  if (!patient) {
+    app.innerHTML = `<div class="empty">Patient introuvable.</div>`;
+    return;
+  }
+
+  const patientConsultations = getPatientConsultations();
+
+  const history = patientConsultations.map(item =>
+    item.history
+  ).filter(Boolean).join("\n\n");
+
+  const allergies = patientConsultations.map(item =>
+    item.allergies
+  ).filter(Boolean).join("\n\n");
+
+  const treatments = patientConsultations.map(item =>
+    item.treatment
+  ).filter(Boolean).join("\n\n");
+
+  const exams = patientConsultations.map(item =>
+    item.exams
+  ).filter(Boolean).join("\n\n");
+
+  app.innerHTML = `
+    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
+
+    <div class="card">
+      <div class="patient-left">
+        <div class="avatar">${escapeHTML(initials(patient.name))}</div>
+        <div>
+          <h1>${escapeHTML(patient.name)}</h1>
+          <span class="tag">Dossier patient</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="secondary small" onclick="editPatient()">Modifier l'identité</button>
+        <button class="danger small" onclick="deletePatient()">Supprimer</button>
+      </div>
+    </div>
+
+    ${sectionCard("1. Identité du patient", `
+      ${infoRow("Date de naissance", patient.birth)}
+      ${infoRow("Sexe", patient.sex)}
+      ${infoRow("Groupe sanguin", patient.blood)}
+      ${infoRow("Contact", patient.contact)}
+      ${infoRow("Notes générales", patient.notes)}
+    `)}
+
+    ${sectionCard("2. Antécédents médicaux",
+      infoRow("Antécédents enregistrés", history))}
+
+    ${sectionCard("3. Allergies",
+      infoRow("Allergies connues", allergies))}
+
+    ${sectionCard("4. Traitements",
+      infoRow("Traitements enregistrés", treatments))}
+
+    ${sectionCard("5. Examens",
+      infoRow("Examens et résultats", exams))}
+
+    <div class="card">
+      <div class="section-title">6. Consultations</div>
+
+      <p class="muted">Espace de saisie des nouvelles données médicales.</p>
+
+      <button class="full" onclick="newConsultation()">
+        + Ajouter une consultation
+      </button>
+
+      ${
+        patientConsultations.length
+        ? patientConsultations.map(consultationCard).join("")
+        : `<div class="empty">Aucune consultation enregistrée.</div>`
+      }
+    </div>
+
+    ${sectionCard("7. Historique",
+      infoRow("Chronologie des consultations",
+        patientConsultations.map(item =>
+          `${item.date || "Date inconnue"} : ${item.reason || "Consultation"}`
+        ).join("\n")
+      ))}
+  `;
+}
+
+
+// CONSULTATIONS
+
+function consultationCard(item) {
+  const establishment = establishments.find(
+    e => e.id === item.establishmentId
+  );
+
+  const professional = staff.find(
+    person => person.id === item.professionalId
+  );
+
+  return `
+    <div class="consultation">
+      <strong>${escapeHTML(item.date || "Date non renseignée")}</strong>
+
+      <div class="muted">
+        ${escapeHTML(item.reason || "Motif non renseigné")}
+      </div>
+
+      <p>${escapeHTML(item.observations || "Aucune observation.")}</p>
+
+      <span class="tag">
+        ${escapeHTML(establishment?.name || "Établissement inconnu")}
+      </span>
+
+      <div class="muted" style="margin-top:8px">
+        Professionnel : ${escapeHTML(professional?.name || "Non renseigné")}
+      </div>
+    </div>
+  `;
+}
+
+function newConsultation() {
+  currentPage = "consultation-form";
+  render();
+}
+
+function renderConsultationForm() {
+  const patient = patients.find(item => item.id === selectedId);
+
+  if (!patient) {
+    currentPage = "patients";
+    render();
+    return;
+  }
+
+  app.innerHTML = `
+    <span class="back" onclick="openPatient('${patient.id}')">← Retour au dossier</span>
+
+    <h1>Nouvelle consultation</h1>
+    <p class="muted">Patient : ${escapeHTML(patient.name)}</p>
+
+    <div class="card">
+      <form onsubmit="saveConsultation(event)">
+
+        <label>Date de consultation</label>
+        <input
+          id="cDate"
+          type="date"
+          required
+          value="${new Date().toISOString().slice(0,10)}"
+        >
+
+        <label>Établissement</label>
+        <select id="cEstablishment" required>
+          <option value="">Choisir un établissement</option>
+          ${establishments.map(e => `
+            <option value="${e.id}">${escapeHTML(e.name)}</option>
+          `).join("")}
+        </select>
+
+        <label>Professionnel responsable</label>
+        <select id="cProfessional" required>
+          <option value="">Choisir un professionnel</option>
+          ${staff.map(person => `
+            <option value="${person.id}">
+              ${escapeHTML(person.name)} - ${escapeHTML(person.role)}
+            </option>
+          `).join("")}
+        </select>
+
+        <label>Motif de consultation</label>
+        <textarea id="cReason" placeholder="Motif de la consultation"></textarea>
+
+        <label>Observations</label>
+        <textarea id="cObservations" placeholder="Observations recueillies"></textarea>
+
+        <label>Constantes et mesures</label>
+        <textarea id="cVitals" placeholder="Données et mesures relevées"></textarea>
+
+        <label>Conclusion médicale</label>
+        <textarea id="cConclusion" placeholder="Conclusion enregistrée par le professionnel"></textarea>
+
+        <div class="section-title">Mise à jour des informations du dossier</div>
+
+        <label>Antécédents médicaux</label>
+        <textarea id="cHistory" placeholder="Antécédents médicaux relevés"></textarea>
+
+        <label>Allergies</label>
+        <textarea id="cAllergies" placeholder="Allergies et réactions connues"></textarea>
+
+        <label>Traitements et prescriptions</label>
+        <textarea id="cTreatment" placeholder="Traitements ou prescriptions enregistrés"></textarea>
+
+        <label>Examens et résultats</label>
+        <textarea id="cExams" placeholder="Examens réalisés et résultats disponibles"></textarea>
+
+        <label>Documents associés</label>
+        <textarea id="cDocuments" placeholder="Références ou descriptions des documents"></textarea>
+
+        <button class="full" type="submit">Enregistrer la consultation</button>
+
+        <button class="full secondary" type="button"
+          onclick="openPatient('${patient.id}')">
+          Annuler
+        </button>
+      </form>
+    </div>
+  `;
+}
+
+function saveConsultation(event) {
+  event.preventDefault();
+
+  const get = id => document.getElementById(id).value.trim();
+
+  const consultation = {
+    id: String(Date.now()),
+    patientId: selectedId,
+    date: get("cDate"),
+    establishmentId: get("cEstablishment"),
+    professionalId: get("cProfessional"),
+    reason: get("cReason"),
+    observations: get("cObservations"),
+    vitals: get("cVitals"),
+    conclusion: get("cConclusion"),
+    history: get("cHistory"),
+    allergies: get("cAllergies"),
+    treatment: get("cTreatment"),
+    exams: get("cExams"),
+    documents: get("cDocuments")
+  };
+
+  consultations.push(consultation);
+  saveData();
+
+  currentPage = "details";
+  render();
+}
+
+
+// DOSSIERS ET RECHERCHE
+
+function renderRecords() {
+  app.innerHTML = `
+    <h1>Dossiers médicaux</h1>
+    <p class="muted">Retrouver rapidement le dossier d'un patient.</p>
+
+    <input
+      id="searchRecords"
+      placeholder="Rechercher un patient par son nom..."
+      oninput="filterRecords()"
+      autocomplete="off"
+    >
+
+    <div class="muted" id="recordsCount"></div>
+
+    <div class="card" id="recordsList">
+      ${
+        patients.length
+        ? patients.map(patientCard).join("")
+        : `<div class="empty">Aucun dossier disponible.</div>`
+      }
+    </div>
+  `;
+
+  updateRecordsCount(patients.length);
+}
+
+function filterRecords() {
+  const query = document
+    .getElementById("searchRecords")
+    .value.trim().toLowerCase();
+
+  const filtered = patients.filter(patient =>
+    safe(patient.name).toLowerCase().includes(query)
+  );
+
+  document.getElementById("recordsList").innerHTML =
+    filtered.length
+    ? filtered.map(patientCard).join("")
+    : `<div class="empty">Aucun dossier trouvé.</div>`;
+
+  updateRecordsCount(filtered.length);
+}
+
+function updateRecordsCount(count) {
+  const element = document.getElementById("recordsCount");
+
+  if (element) {
+    element.textContent =
+      count + (count > 1 ? " dossiers trouvés" : " dossier trouvé");
+  }
+}
+
+
+// ÉTABLISSEMENTS ET PERSONNEL
+
 function renderEstablishments() {
   app.innerHTML = `
     <h1>Établissements de santé</h1>
@@ -357,6 +983,7 @@ function renderEstablishments() {
       <h2>Ajouter un établissement</h2>
 
       <form onsubmit="addEstablishment(event)">
+
         <label>Nom de l'établissement</label>
         <input id="eName" required placeholder="Ex : Hôpital Central">
 
@@ -375,30 +1002,42 @@ function renderEstablishments() {
         <label>Contact</label>
         <input id="eContact" placeholder="Téléphone">
 
-        <button class="full" type="submit">Enregistrer l'établissement</button>
+        <button class="full" type="submit">
+          Enregistrer l'établissement
+        </button>
       </form>
     </div>
 
     <div class="card">
       <h2>Établissements enregistrés (${establishments.length})</h2>
 
-      ${establishments.length ? establishments.map(e => `
-        <div class="patient">
-          <div>
-            <strong>${escapeHTML(e.name)}</strong>
-            <div class="muted">${escapeHTML(e.type)} · ${escapeHTML(e.location)}</div>
-            <div class="muted">${escapeHTML(e.contact)}</div>
+      ${
+        establishments.length
+        ? establishments.map(e => `
+          <div class="patient">
+            <div>
+              <strong>${escapeHTML(e.name)}</strong>
+              <div class="muted">
+                ${escapeHTML(e.type)} · ${escapeHTML(e.location)}
+              </div>
+              <div class="muted">${escapeHTML(e.contact)}</div>
+            </div>
+
+            <button class="danger small"
+              onclick="deleteEstablishment('${e.id}')">
+              Supprimer
+            </button>
           </div>
-          <button class="danger small"
-            onclick="deleteEstablishment('${e.id}')">Supprimer</button>
-        </div>
-      `).join("") : `<div class="empty">Aucun établissement enregistré.</div>`}
+        `).join("")
+        : `<div class="empty">Aucun établissement enregistré.</div>`
+      }
     </div>
 
     <div class="card">
       <h2>Ajouter un professionnel</h2>
 
       <form onsubmit="addStaff(event)">
+
         <label>Nom et prénom</label>
         <input id="sName" required placeholder="Nom du professionnel">
 
@@ -422,28 +1061,45 @@ function renderEstablishments() {
           `).join("")}
         </select>
 
-        <button class="full" type="submit">Enregistrer le professionnel</button>
+        <button class="full" type="submit">
+          Enregistrer le professionnel
+        </button>
       </form>
     </div>
 
     <div class="card">
       <h2>Personnel enregistré (${staff.length})</h2>
 
-      ${staff.length ? staff.map(person => {
-        const establishment = establishments.find(e => e.id === person.establishmentId);
+      ${
+        staff.length
+        ? staff.map(person => {
+          const establishment = establishments.find(
+            e => e.id === person.establishmentId
+          );
 
-        return `
-          <div class="patient">
-            <div>
-              <strong>${escapeHTML(person.name)}</strong>
-              <div class="muted">${escapeHTML(person.role)} · ${escapeHTML(person.department)}</div>
-              <div class="muted">${escapeHTML(establishment?.name || "Établissement inconnu")}</div>
+          return `
+            <div class="patient">
+              <div>
+                <strong>${escapeHTML(person.name)}</strong>
+
+                <div class="muted">
+                  ${escapeHTML(person.role)} · ${escapeHTML(person.department)}
+                </div>
+
+                <div class="muted">
+                  ${escapeHTML(establishment?.name || "Établissement inconnu")}
+                </div>
+              </div>
+
+              <button class="danger small"
+                onclick="deleteStaff('${person.id}')">
+                Supprimer
+              </button>
             </div>
-            <button class="danger small"
-              onclick="deleteStaff('${person.id}')">Supprimer</button>
-          </div>
-        `;
-      }).join("") : `<div class="empty">Aucun professionnel enregistré.</div>`}
+          `;
+        }).join("")
+        : `<div class="empty">Aucun professionnel enregistré.</div>`
+      }
     </div>
   `;
 }
@@ -479,7 +1135,9 @@ function addStaff(event) {
 }
 
 function deleteEstablishment(id) {
-  const linkedStaff = staff.some(person => person.establishmentId === id);
+  const linkedStaff = staff.some(
+    person => person.establishmentId === id
+  );
 
   if (linkedStaff) {
     alert("Impossible de supprimer cet établissement : du personnel y est encore rattaché.");
@@ -489,6 +1147,7 @@ function deleteEstablishment(id) {
   if (!confirm("Supprimer cet établissement ?")) return;
 
   establishments = establishments.filter(e => e.id !== id);
+
   saveData();
   render();
 }
@@ -497,424 +1156,33 @@ function deleteStaff(id) {
   if (!confirm("Supprimer ce professionnel ?")) return;
 
   staff = staff.filter(person => person.id !== id);
-  saveData();
-  render();
-}
-function filterPatients() {
-  const query = document
-    .getElementById("searchPatient")
-    .value
-    .trim()
-    .toLowerCase();
-
-  const filtered = patients.filter(patient =>
-    safe(patient.name).toLowerCase().includes(query)
-  );
-
-  document.getElementById("patientList").innerHTML =
-    filtered.length
-      ? filtered.map(patientCard).join("")
-      : `<div class="empty">Aucun patient trouvé.</div>`;
-
-  updateSearchCount(filtered.length);
-}
-
-function updateSearchCount(count) {
-  const element = document.getElementById("searchCount");
-  if (element) {
-    element.textContent =
-      count + (count > 1 ? " patients trouvés" : " patient trouvé");
-  }
-}
-
-function newPatient() {
-  editingId = null;
-  currentPage = "form";
-  render();
-}
-
-function renderPatientForm() {
-  const patient = editingId
-    ? patients.find(item => item.id === editingId)
-    : null;
-
-  app.innerHTML = `
-    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
-    <h1>${patient ? "Modifier le patient" : "Nouveau patient"}</h1>
-
-    <div class="card">
-      <form onsubmit="savePatient(event)">
-        <label>Nom et prénom</label>
-        <input id="pName" required value="${escapeHTML(patient?.name)}">
-
-        <label>Date de naissance</label>
-        <input id="pBirth" type="date" value="${escapeHTML(patient?.birth)}">
-
-        <label>Sexe</label>
-        <select id="pSex">
-          <option value="">Non renseigné</option>
-          <option ${patient?.sex === "Masculin" ? "selected" : ""}>Masculin</option>
-          <option ${patient?.sex === "Féminin" ? "selected" : ""}>Féminin</option>
-          <option ${patient?.sex === "Autre" ? "selected" : ""}>Autre</option>
-        </select>
-
-        <label>Groupe sanguin</label>
-        <select id="pBlood">
-          ${["Non renseigné","A+","A-","B+","B-","AB+","AB-","O+","O-"].map(value =>
-            `<option ${patient?.blood === value ? "selected" : ""}>${value}</option>`
-          ).join("")}
-        </select>
-
-        <label>Contact</label>
-        <input id="pContact" value="${escapeHTML(patient?.contact)}">
-
-        <label>Notes générales</label>
-        <textarea id="pNotes">${escapeHTML(patient?.notes)}</textarea>
-
-        <button class="full" type="submit">Enregistrer</button>
-      </form>
-    </div>
-  `;
-}
-
-function savePatient(event) {
-  event.preventDefault();
-
-  const data = {
-    name: document.getElementById("pName").value.trim(),
-    birth: document.getElementById("pBirth").value,
-    sex: document.getElementById("pSex").value,
-    blood: document.getElementById("pBlood").value,
-    contact: document.getElementById("pContact").value.trim(),
-    notes: document.getElementById("pNotes").value.trim()
-  };
-
-  if (editingId) {
-    const index = patients.findIndex(item => item.id === editingId);
-    if (index !== -1) patients[index] = {...patients[index], ...data};
-    selectedId = editingId;
-    currentPage = "details";
-  } else {
-    const patient = {id: String(Date.now()), ...data};
-    patients.push(patient);
-    selectedId = patient.id;
-    currentPage = "details";
-  }
 
   saveData();
   render();
 }
 
-function openPatient(id) {
-  selectedId = id;
-  currentPage = "details";
-  render();
-}
 
-function editPatient() {
-  editingId = selectedId;
-  currentPage = "form";
-  render();
-}
-
-function deletePatient() {
-  if (!confirm("Supprimer ce patient et ses consultations de démonstration ?")) return;
-
-  patients = patients.filter(patient => patient.id !== selectedId);
-  consultations = consultations.filter(item => item.patientId !== selectedId);
-  saveData();
-  showPage("patients");
-}
-
-function getPatientConsultations() {
-  return consultations
-    .filter(item => item.patientId === selectedId)
-    .sort((a,b) => safe(b.date).localeCompare(safe(a.date)));
-}
-
-function infoRow(label, value) {
-  return `
-    <div class="info-row">
-      <div class="info-label">${escapeHTML(label)}</div>
-      <div class="info-value">${escapeHTML(value || "Non renseigné")}</div>
-    </div>
-  `;
-}
-
-function sectionCard(title, content) {
-  return `
-    <div class="card">
-      <div class="section-title">${escapeHTML(title)}</div>
-      ${content || `<div class="empty">Aucune information enregistrée.</div>`}
-    </div>
-  `;
-}
-
-function renderPatientDetails() {
-  const patient = patients.find(item => item.id === selectedId);
-  if (!patient) {
-    app.innerHTML = `<div class="empty">Patient introuvable.</div>`;
-    return;
-  }
-
-  const patientConsultations = getPatientConsultations();
-
-  const history = patientConsultations.map(item =>
-    item.history
-  ).filter(Boolean).join("\n\n");
-
-  const allergies = patientConsultations.map(item =>
-    item.allergies
-  ).filter(Boolean).join("\n\n");
-
-  const treatments = patientConsultations.map(item =>
-    item.treatment
-  ).filter(Boolean).join("\n\n");
-
-  const exams = patientConsultations.map(item =>
-    item.exams
-  ).filter(Boolean).join("\n\n");
-
-  app.innerHTML = `
-    <span class="back" onclick="showPage('patients')">← Retour aux patients</span>
-
-    <div class="card">
-      <div class="patient-left">
-        <div class="avatar">${escapeHTML(initials(patient.name))}</div>
-        <div>
-          <h1>${escapeHTML(patient.name)}</h1>
-          <span class="tag">Dossier patient</span>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="secondary small" onclick="editPatient()">Modifier l'identité</button>
-        <button class="danger small" onclick="deletePatient()">Supprimer</button>
-      </div>
-    </div>
-
-    ${sectionCard("1. Identité du patient", `
-      ${infoRow("Date de naissance", patient.birth)}
-      ${infoRow("Sexe", patient.sex)}
-      ${infoRow("Groupe sanguin", patient.blood)}
-      ${infoRow("Contact", patient.contact)}
-      ${infoRow("Notes générales", patient.notes)}
-    `)}
-
-    ${sectionCard("2. Antécédents médicaux",
-      infoRow("Antécédents enregistrés", history))}
-
-    ${sectionCard("3. Allergies",
-      infoRow("Allergies connues", allergies))}
-
-    ${sectionCard("4. Traitements",
-      infoRow("Traitements enregistrés", treatments))}
-
-    ${sectionCard("5. Examens",
-      infoRow("Examens et résultats", exams))}
-
-    <div class="card">
-      <div class="section-title">6. Consultations</div>
-      <p class="muted">Espace de saisie des nouvelles données médicales.</p>
-      <button class="full" onclick="newConsultation()">+ Ajouter une consultation</button>
-
-      ${patientConsultations.length
-        ? patientConsultations.map(consultationCard).join("")
-        : `<div class="empty">Aucune consultation enregistrée.</div>`}
-    </div>
-
-    ${sectionCard("7. Historique",
-      infoRow("Chronologie des consultations",
-        patientConsultations.map(item =>
-          `${item.date || "Date inconnue"} : ${item.reason || "Consultation"}`
-        ).join("\n")
-      ))}
-  `;
-}
-
-function consultationCard(item) {
-  return `
-    <div class="consultation">
-      <strong>${escapeHTML(item.date || "Date non renseignée")}</strong>
-      <div class="muted">${escapeHTML(item.reason || "Motif non renseigné")}</div>
-      <p>${escapeHTML(item.observations || "Aucune observation.")}</p>
-<span class="tag">
-  ${escapeHTML(
-    establishments.find(e => e.id === item.establishmentId)?.name
-    || "Établissement inconnu"
-  )}
-</span>
-    </div>
-  `;
-}
-
-function newConsultation() {
-  currentPage = "consultation-form";
-  render();
-}
-
-function renderConsultationForm() {
-  const patient = patients.find(item => item.id === selectedId);
-  if (!patient) {
-    currentPage = "patients";
-    render();
-    return;
-  }
-
-  app.innerHTML = `
-    <span class="back" onclick="openPatient('${patient.id}')">← Retour au dossier</span>
-    <h1>Nouvelle consultation</h1>
-    <p class="muted">Patient : ${escapeHTML(patient.name)}</p>
-
-    <div class="card">
-      <form onsubmit="saveConsultation(event)">
-        <label>Date de consultation</label>
-        <input id="cDate" type="date" required value="${new Date().toISOString().slice(0,10)}">
-
-        <label>Établissement</label>
-<select id="cEstablishment" required>
-  <option value="">Choisir un établissement</option>
-  ${establishments.map(e => `
-    <option value="${e.id}">${escapeHTML(e.name)}</option>
-  `).join("")}
-</select>
-
-<label>Professionnel responsable</label>
-<select id="cProfessional" required>
-  <option value="">Choisir un professionnel</option>
-  ${staff.map(person => `
-    <option value="${person.id}">
-      ${escapeHTML(person.name)} - ${escapeHTML(person.role)}
-    </option>
-  `).join("")}
-</select>
-
-        <label>Motif de consultation</label>
-        <textarea id="cReason" placeholder="Motif de la consultation"></textarea>
-
-        <label>Observations</label>
-        <textarea id="cObservations" placeholder="Observations recueillies"></textarea>
-
-        <label>Constantes et mesures</label>
-        <textarea id="cVitals" placeholder="Données et mesures relevées"></textarea>
-
-        <label>Conclusion médicale</label>
-        <textarea id="cConclusion" placeholder="Conclusion enregistrée par le professionnel"></textarea>
-
-        <div class="section-title">Mise à jour des informations du dossier</div>
-
-        <label>Antécédents médicaux</label>
-        <textarea id="cHistory" placeholder="Antécédents médicaux relevés"></textarea>
-
-        <label>Allergies</label>
-        <textarea id="cAllergies" placeholder="Allergies et réactions connues"></textarea>
-
-        <label>Traitements et prescriptions</label>
-        <textarea id="cTreatment" placeholder="Traitements ou prescriptions enregistrés"></textarea>
-
-        <label>Examens et résultats</label>
-        <textarea id="cExams" placeholder="Examens réalisés et résultats disponibles"></textarea>
-
-        <label>Documents associés</label>
-        <textarea id="cDocuments" placeholder="Références ou descriptions des documents"></textarea>
-
-        <button class="full" type="submit">Enregistrer la consultation</button>
-        <button class="full secondary" type="button" onclick="openPatient('${patient.id}')">Annuler</button>
-      </form>
-    </div>
-  `;
-}
-
-function saveConsultation(event) {
-  event.preventDefault();
-
-  const get = id => document.getElementById(id).value.trim();
-
-  const consultation = {
-    id: String(Date.now()),
-    patientId: selectedId,
-    date: get("cDate"),
-    establishmentId: get("cEstablishment"),
-    professionalId: get("cProfessional"),
-    reason: get("cReason"),
-    observations: get("cObservations"),
-    vitals: get("cVitals"),
-    conclusion: get("cConclusion"),
-    history: get("cHistory"),
-    allergies: get("cAllergies"),
-    treatment: get("cTreatment"),
-    exams: get("cExams"),
-    documents: get("cDocuments")
-  };
-
-  consultations.push(consultation);
-  saveData();
-
-  currentPage = "details";
-  render();
-}
-
-function renderRecords() {
-  app.innerHTML = `
-    <h1>Dossiers médicaux</h1>
-    <p class="muted">Retrouver rapidement le dossier d'un patient.</p>
-
-    <input
-      id="searchRecords"
-      placeholder="Rechercher un patient par son nom..."
-      oninput="filterRecords()"
-      autocomplete="off"
-    >
-
-    <div class="muted" id="recordsCount"></div>
-
-    <div class="card" id="recordsList">
-      ${patients.length ? patients.map(patientCard).join("") :
-        `<div class="empty">Aucun dossier disponible.</div>`}
-    </div>
-  `;
-
-  updateRecordsCount(patients.length);
-}
-
-function filterRecords() {
-  const query = document
-    .getElementById("searchRecords")
-    .value
-    .trim()
-    .toLowerCase();
-
-  const filtered = patients.filter(patient =>
-    safe(patient.name).toLowerCase().includes(query)
-  );
-
-  document.getElementById("recordsList").innerHTML =
-    filtered.length
-      ? filtered.map(patientCard).join("")
-      : `<div class="empty">Aucun dossier trouvé.</div>`;
-
-  updateRecordsCount(filtered.length);
-}
-
-function updateRecordsCount(count) {
-  const element = document.getElementById("recordsCount");
-  if (element) {
-    element.textContent =
-      count + (count > 1 ? " dossiers trouvés" : " dossier trouvé");
-  }
-}
+// PROFIL
 
 function renderProfile() {
   app.innerHTML = `
     <h1>Profil</h1>
+
     <div class="card">
       <h2>MedicAccess</h2>
-      <p class="muted">Prototype de gestion et de consultation des dossiers patients.</p>
-      ${infoRow("Version", "0.3")}
+
+      <p class="muted">
+        Prototype de gestion et de consultation des dossiers patients.
+      </p>
+
+      ${infoRow("Version", "0.4")}
       ${infoRow("Stockage", "Local au navigateur")}
       ${infoRow("Mode", "Démonstration")}
     </div>
+
     <div class="card">
       <h3>Important</h3>
+
       <p class="muted">
         Cette version est un prototype. Elle n'est pas conçue pour stocker
         des données médicales réelles. Les informations de démonstration
@@ -924,7 +1192,11 @@ function renderProfile() {
   `;
 }
 
+
+// LANCEMENT
+
 render();
+
 </script>
 </body>
 </html>
