@@ -104,7 +104,14 @@ let selectedPatientId = null;
 let authReady = false;
 let authMessage = "";
 let authStateVersion = 0;
-function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify({ establishments })); }
+function saveData(){
+  // Conserve les anciennes données locales pour une migration ultérieure, sans conserver les anciens mots de passe.
+  const legacy = loadData();
+  delete legacy.accounts;
+  delete legacy.currentUser;
+  legacy.establishments = establishments;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+}
 
 
 function uid(prefix){
