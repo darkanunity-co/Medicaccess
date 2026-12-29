@@ -156,56 +156,43 @@ function getAccount(id){
 ===================================== */
 
 function render(){
-  const app=document.getElementById("app");
-  const logoutBtn=document.getElementById("logoutBtn");
-
-  if(!authReady){ logoutBtn.classList.add("hidden"); app.innerHTML="<div class='auth card'>Connexion sécurisée à MedicAccess…</div>"; return; }
-  if(!currentUser){ logoutBtn.classList.add("hidden"); renderLogin(); return; }
-  logoutBtn.classList.remove("hidden");
-  if(currentUser.role !== "patient"){
-    app.innerHTML = '<div class="card"><h2>Compte authentifié</h2><p>Bonjour ' + esc(currentUser.name) + '.</p><span class="badge">' + roleName(currentUser.role) + '</span><p class="notice">Votre compte est connecté à Supabase. L’espace professionnel et administrateur sera activé après la migration sécurisée des dossiers et des autorisations.</p><button class="btn secondary" onclick="logout()">Déconnexion</button></div>';
-    return;
-  }
-
-  let nav="";
-  if(currentUser.role!=="patient"){
-    nav=`
-      <nav>
-        <button class="${currentPage==="home"?"active":""}" onclick="go('home')">Accueil</button>
-        <button class="${currentPage==="patients"?"active":""}" onclick="go('patients')">Patients</button>
-        <button class="${currentPage==="records"?"active":""}" onclick="go('records')">Dossiers</button>
-        <button class="${currentPage==="establishments"?"active":""}" onclick="go('establishments')">Établissements</button>
-        <button class="${currentPage==="staff"?"active":""}" onclick="go('staff')">Professionnels</button>
-        <button class="${currentPage==="profile"?"active":""}" onclick="go('profile')">Profil</button>
-      </nav>`;
-  }
-
-  app.innerHTML=`
-    <div class="card">
-      <strong>${esc(currentUser.name)}</strong>
-      <span class="badge">${roleName(currentUser.role)}</span>
-    </div>
-    ${nav}
-    <div id="page"></div>
-  `;
-
-  if(currentUser.role==="patient"){
-    renderPatientSpace();
-    return;
-  }
-
-  if(currentUser.role==="admin"){
-    if(currentPage==="staff") return renderStaff();
-    if(currentPage==="establishments") return renderEstablishments();
-  }
-
-  if(currentPage==="home") renderHome();
-  else if(currentPage==="patients") renderPatients();
-  else if(currentPage==="records") renderRecords();
-  else if(currentPage==="profile") renderProfile();
-  else if(currentPage==="detail") renderPatientDetails();
-  else renderHome();
+ const app=document.getElementById("app"),logoutBtn=document.getElementById("logoutBtn");
+ if(!authReady){logoutBtn.classList.add("hidden");app.innerHTML="<div class='auth card'>Connexion sécurisée…</div>";return;}
+ if(!currentUser){logoutBtn.classList.add("hidden");renderLogin();return;}
+ logoutBtn.classList.remove("hidden");
+ if(currentUser.role!=="patient"){
+  app.innerHTML='<div class="card"><h2>MedicAccess</h2><p>Bonjour '+esc(currentUser.name)+'</p><span class="badge">'+roleName(currentUser.role)+'</span></div><div id="page"></div>';
+  renderProfessionalGate();return;
+ }
+ app.innerHTML='<div class="card"><strong>'+esc(currentUser.name)+'</strong><span class="badge">Patient</span></div><div id="page"></div>';
+ renderPatientSpace();
 }
+async function renderProfessionalGate(){
+ const page=document.getElementById("page");
+ if(!["doctor","nurse","lab"].includes(currentUser.role)){page.innerHTML="<div class='card notice'>Espace administrateur en attente de migration.</div>";return;}
+ page.innerHTML="<div class='card'>Vérification du statut professionnel…</div>";
+ const v=await supabaseClient.from("professional_profiles").select("profession,verification_status").eq("user_id",currentUser.id).maybeSingle();
+ if(v.error){page.innerHTML="<div class='card notice'>"+esc(v.error.message)+"</div>";return;}
+ const pp=v.data;
+ if(!pp||pp.profession!==currentUser.role||pp.verification_status!=="verified"){
+  page.innerHTML="<div class='card'><h3>Vérification professionnelle requise</h3><p>Un administrateur habilité doit vérifier votre profil avant tout accès.</p><span class='badge'>"+esc(pp?pp.verification_status:"Profil absent")+"</span></div>";return;
+ }
+ page.innerHTML='<div class="card"><h3>Demander un accès</h3><p class="notice">Saisissez l’UUID du compte patient. Son accord reste obligatoire.</p><form onsubmit="submitAccessRequest(event)"><label>UUID patient</label><input name="patientId" required><button class="btn">Envoyer</button></form></div><div class="card"><h3>Mes demandes</h3><div id="proRequests">Chargement…</div></div>';
+ const q=await supabaseClient.from("access_requests").select("patient_id,status,requested_at").eq("professional_id",currentUser.id).order("requested_at",{ascending:false});
+ const box=document.getElementById("proRequests");if(!box)return;
+ if(q.error){box.textContent=q.error.message;return;}
+ box.innerHTML=(q.data||[]).map(x=>"<div class='item'><b>"+esc(x.status)+"</b><p>"+esc(x.patient_id)+"</p></div>").join("")||"Aucune demande.";
+}
+async function submitAccessRequest(event){
+ event.preventDefault();
+ const id=String(new FormData(event.target).get("patientId")||"").trim();
+ const parts=id.split("-"),lens=[8,4,4,4,12];
+ if(parts.length!==5||parts.some((v,i)=>v.length!==lens[i]||!/^[0-9a-f]+$/i.test(v))){alert("UUID invalide.");return;}
+ const q=await supabaseClient.from("access_requests").insert({patient_id:id});
+ if(q.error){alert("Demande impossible : "+q.error.message);return;}
+ alert("Demande envoyée au patient.");await renderProfessionalGate();
+}
+
 
 function go(page){
   if(currentUser.role==="patient") return;
@@ -265,61 +252,33 @@ async function registerPatient(event){
    ESPACE PATIENT
 ===================================== */
 
-function renderPatientSpace(){
-  const p=getPatient(currentUser.patientRef);
-  const page=document.getElementById("page");
-
-  if(!p){
-    page.innerHTML="<div class='card'>Dossier introuvable.</div>";
-    return;
-  }
-
-  const requests=accessRequests.filter(r=>r.patientId===p.id);
-
-  page.innerHTML=`
-    <div class="card">
-      <h2>Mon espace patient</h2>
-      <p>Bienvenue, ${esc(p.name)}.</p>
-      <p class="muted">Votre identifiant technique de compte :</p>
-      <h2 style="font-size:14px;overflow-wrap:anywhere">${esc(p.patientID)}</h2>
-      <button class="btn secondary" onclick="copyPatientID()">Copier mon identifiant</button>
-      <p class="notice">Cet identifiant technique n’est ni un mot de passe ni une autorisation d’accès. L’accès professionnel aux dossiers n’est pas encore activé.</p>
-    </div>
-
-    <div class="card">
-      <h3>Mes informations</h3>
-      <p><b>Date de naissance :</b> ${esc(p.birth||"Non renseignée")}</p>
-      <p><b>Sexe :</b> ${esc(p.sex||"Non renseigné")}</p>
-      <p><b>Téléphone :</b> ${esc(p.phone||"Non renseigné")}</p>
-    </div>
-
-    <div class="card">
-      <h3>Demandes d'accès à mon dossier</h3>
-      ${requests.length?requests.map(r=>{
-        const acc=getAccount(r.professionalId);
-        return `
-          <div class="item">
-            <b>${esc(acc?.name||"Professionnel")}</b>
-            <p class="muted">${roleName(acc?.role||"Professionnel")} · ${esc(r.date)}</p>
-            <span class="badge ${r.status}">${r.status==="pending"?"En attente":r.status==="approved"?"Acceptée":"Refusée"}</span>
-            ${r.status==="pending"?`
-              <div class="actions">
-                <button class="btn green small" onclick="approveAccess('${r.id}')">Accepter</button>
-                <button class="btn danger small" onclick="refuseAccess('${r.id}')">Refuser</button>
-              </div>`:""}
-          </div>`;
-      }).join(""):"<p class='empty'>Aucune demande pour le moment.</p>"}
-    </div>
-
-    <div class="card">
-      <h3>Mes données médicales</h3>
-      <p><b>Groupe sanguin :</b> ${esc(p.blood||"Non renseigné")}</p>
-      <p><b>Antécédents :</b> ${esc(p.history||"Non renseignés")}</p>
-      <p><b>Allergies :</b> ${esc(p.allergies||"Non renseignées")}</p>
-      <p><b>Traitements :</b> ${esc(p.treatments||"Non renseignés")}</p>
-    </div>
-  `;
+async function renderPatientSpace(){
+ const p=getPatient(currentUser.patientRef),page=document.getElementById("page");
+ if(!p){page.innerHTML="<div class='card'>Profil introuvable.</div>";return;}
+ page.innerHTML="<div class='card'>Chargement des demandes…</div>";
+ const q=await supabaseClient.from("access_requests").select("id,professional_id,status,requested_at").eq("patient_id",currentUser.id).order("requested_at",{ascending:false});
+ if(q.error){page.innerHTML="<div class='card notice'>"+esc(q.error.message)+"</div>";return;}
+ const labels={pending:"En attente",approved:"Acceptée",rejected:"Refusée",revoked:"Révoquée"};
+ let html="<div class='card'><h2>Mon espace patient</h2><p>Bienvenue, "+esc(p.name)+"</p><p>Identifiant de compte :</p><b>"+esc(p.patientID)+"</b><p><button class='btn secondary' onclick='copyPatientID()'>Copier mon identifiant</button></p><p class='notice'>Cet identifiant n'est pas une autorisation d'accès.</p></div>";
+ html+="<div class='card'><h3>Mes informations</h3><p>Date de naissance : "+esc(p.birth||"Non renseignée")+"</p><p>Sexe : "+esc(p.sex||"Non renseigné")+"</p><p>Téléphone : "+esc(p.phone||"Non renseigné")+"</p></div>";
+ html+="<div class='card'><h3>Demandes d'accès à mon dossier</h3>";
+ if(!q.data.length)html+="<p class='empty'>Aucune demande pour le moment.</p>";
+ (q.data||[]).forEach(r=>{
+  html+="<div class='item'><b>Professionnel</b><p class='muted'>Identifiant : "+esc(r.professional_id)+"</p><p class='muted'>"+new Date(r.requested_at).toLocaleString("fr-FR")+"</p><span class='badge'>"+(labels[r.status]||r.status)+"</span>";
+  if(r.status==="pending")html+="<div class='actions'><button class='btn green small' onclick=\"respondAccess('"+r.id+"','approved')\">Accepter</button><button class='btn danger small' onclick=\"respondAccess('"+r.id+"','rejected')\">Refuser</button></div>";
+  if(r.status==="approved")html+="<button class='btn danger small' onclick=\"respondAccess('"+r.id+"','revoked')\">Révoquer l'accès</button>";
+  html+="</div>";
+ });
+ html+="</div><div class='card'><h3>Mes données médicales</h3><p class='notice'>Le raccordement du dossier médical sera fait dans une prochaine étape.</p></div>";
+ page.innerHTML=html;
 }
+async function respondAccess(id,status){
+ if(!["approved","rejected","revoked"].includes(status))return;
+ const r=await supabaseClient.from("access_requests").update({status:status}).eq("id",id).eq("patient_id",currentUser.id);
+ if(r.error){alert("Modification impossible : "+r.error.message);return;}
+ await renderPatientSpace();
+}
+
 
 function copyPatientID(){
   const p=getPatient(currentUser.patientRef);
