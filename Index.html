@@ -285,14 +285,41 @@ async function respondAccess(id,status){
 }
 
 
-function copyPatientID(){
-  const p=getPatient(currentUser.patientRef);
-  if(!p)return;
-  if(navigator.clipboard){
-    navigator.clipboard.writeText(p.patientID).then(()=>alert("ID copié."));
-  }else{
-    alert("Votre ID : "+p.patientID);
+async function copyPatientID(){
+  const id = currentUser && currentUser.id ? String(currentUser.id) : "";
+  if(!id){ alert("Identifiant indisponible. Reconnectez-vous puis réessayez."); return; }
+
+  // Méthode moderne, disponible sur les pages HTTPS lorsque le navigateur l'autorise.
+  try {
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(id);
+      alert("Identifiant copié : "+id);
+      return;
+    }
+  } catch(error) {
+    // Certains navigateurs mobiles refusent le presse-papiers : on tente une méthode de secours.
   }
+
+  // Secours pour les navigateurs mobiles qui bloquent l'API Clipboard.
+  try {
+    const field = document.createElement("textarea");
+    field.value = id;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    field.style.left = "-9999px";
+    document.body.appendChild(field);
+    field.focus();
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    const copied = document.execCommand("copy");
+    document.body.removeChild(field);
+    if(copied){ alert("Identifiant copié : "+id); return; }
+  } catch(error) {
+    // Affichage manuel en dernier recours.
+  }
+
+  window.prompt("La copie automatique est bloquée. Copiez cet identifiant :", id);
 }
 
 function approveAccess(id){
