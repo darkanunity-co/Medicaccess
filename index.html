@@ -38,6 +38,57 @@ nav button{white-space:nowrap;border:1px solid var(--border);border-radius:12px;
 .empty{color:var(--muted);padding:15px 0}.section-title{margin:20px 0 10px;font-size:15px}#page>.card:first-child{margin-top:4px}#logoutBtn{margin:0;padding:9px 13px}
 @media(min-width:760px){#app{padding-top:28px}.card{padding:22px}.auth{margin-top:55px}}
 @media(max-width:600px){#app{padding:15px 12px 30px}header{padding:12px 14px}header h1{font-size:18px}header small{font-size:10px}.card{padding:16px;border-radius:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{padding:14px;min-height:88px}.stat strong{font-size:23px}.quick-nav{top:58px}.quick-nav a{padding:8px 10px}.btn{padding:10px 13px}}
+
+/* Couche visuelle dynamique, sans surcharge */
+body{
+ background:
+  radial-gradient(ellipse at 8% 4%,rgba(91,166,218,.13),transparent 34rem),
+  radial-gradient(ellipse at 95% 35%,rgba(120,190,190,.10),transparent 30rem),
+  var(--bg);
+}
+header{background:linear-gradient(110deg,#102a46 0%,#164b73 58%,#1769aa 100%)}
+header h1{font-weight:780;letter-spacing:-.7px}
+header h1:before{content:"✚";display:inline-grid;place-items:center;width:30px;height:30px;margin-right:9px;border-radius:10px;background:rgba(255,255,255,.15);font-size:16px;vertical-align:2px}
+.hero{
+ position:relative;overflow:hidden;isolation:isolate;
+ background:linear-gradient(118deg,#123452 0%,#1769aa 58%,#3b91bd 100%);
+ color:#fff;border:0;border-radius:22px;padding:25px 23px;margin-bottom:16px;
+ box-shadow:0 14px 34px rgba(23,83,128,.17);
+}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;z-index:-1;pointer-events:none}
+.hero:before{width:190px;height:190px;right:-55px;top:-95px;background:rgba(255,255,255,.10)}
+.hero:after{width:115px;height:115px;right:75px;bottom:-82px;border:1px solid rgba(255,255,255,.22)}
+.hero h2{font-size:clamp(23px,4vw,30px);margin:0 0 6px;color:#fff}
+.hero p{color:rgba(255,255,255,.83);margin:4px 0}
+.hero .badge{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.15);margin-top:10px}
+.hero-kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:750;color:#c7e6fa;margin-bottom:8px}
+.card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+#page>.card:hover{transform:translateY(-2px);border-color:#d4e3ef;box-shadow:0 13px 32px rgba(20,43,69,.085)}
+.stat{position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.stat:after{content:"";position:absolute;width:58px;height:58px;border-radius:50%;right:-22px;bottom:-27px;background:rgba(72,151,205,.09)}
+.stat:hover{transform:translateY(-3px);border-color:#c8deef;box-shadow:0 10px 22px rgba(23,83,128,.08)}
+.btn{position:relative;overflow:hidden}
+.btn:active{transform:scale(.97)}
+.quick-nav a{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
+.quick-nav a:active{transform:scale(.96)}
+.item{transition:background .18s ease;padding-left:8px;padding-right:8px;border-radius:10px}
+.item:hover{background:#f8fbfe}
+.badge{letter-spacing:.1px}
+.auth .card{box-shadow:0 18px 48px rgba(20,43,69,.09)}
+#page>.card,#app>.card{animation:card-enter .38s ease both}
+#page>.card:nth-child(2){animation-delay:.04s}
+#page>.card:nth-child(3){animation-delay:.08s}
+#page>.card:nth-child(4){animation-delay:.12s}
+@keyframes card-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+:focus-visible{outline:3px solid rgba(49,139,198,.42);outline-offset:3px}
+@media(hover:none){#page>.card:hover,.stat:hover,.item:hover{transform:none;box-shadow:var(--shadow)}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:600px){
+ .hero{padding:21px 18px;border-radius:18px}
+ .hero:before{width:145px;height:145px;right:-55px;top:-75px}
+}
 </style>
 </head>
 <body>
@@ -141,14 +192,14 @@ function render(){
  if(!currentUser){logoutBtn.classList.add("hidden");renderLogin();return;}
  logoutBtn.classList.remove("hidden");
  if(currentUser.role==="admin"){
-  app.innerHTML='<div class="card"><h2>MedicAccess · Administration</h2><p>Bonjour '+esc(currentUser.name)+'</p><span class="badge">Administrateur</span></div><div id="page"></div>';
+  app.innerHTML='<section class="hero"><div class="hero-kicker">Espace de pilotage</div><h2>Bonjour '+esc(currentUser.name)+'</h2><p>Votre espace d’administration, clair et centralisé.</p><span class="badge">Administrateur</span></section><div id="page"></div>';
   renderAdminDashboard();return;
  }
  if(currentUser.role!=="patient"){
-  app.innerHTML='<div class="card"><h2>MedicAccess</h2><p>Bonjour '+esc(currentUser.name)+'</p><span class="badge">'+roleName(currentUser.role)+'</span></div><div id="page"></div>';
+  app.innerHTML='<section class="hero"><div class="hero-kicker">Votre espace santé</div><h2>Bonjour '+esc(currentUser.name)+'</h2><p>Retrouvez vos demandes et vos outils au même endroit.</p><span class="badge">'+roleName(currentUser.role)+'</span></section><div id="page"></div>';
   renderProfessionalGate();return;
  }
- app.innerHTML='<div class="card"><strong>'+esc(currentUser.name)+'</strong><span class="badge">Patient</span></div><div id="page"></div>';
+ app.innerHTML='<section class="hero"><div class="hero-kicker">Votre espace santé</div><h2>Bonjour '+esc(currentUser.name)+'</h2><p>Vos informations et vos démarches, simplement réunies.</p><span class="badge">Patient</span></section><div id="page"></div>';
  renderPatientSpace();
 }
 async function renderProfessionalGate(){
