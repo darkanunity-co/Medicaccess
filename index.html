@@ -286,12 +286,31 @@ function renderPasswordRecovery(){
 }
 
 async function requestPasswordReset(){
-  const field=document.getElementById("authEmailInput");
-  const email=String(field?.value||"").trim().toLowerCase();
-  if(!email){authMessage="Saisissez d’abord votre adresse e-mail.";renderLogin();return;}
-  authEmail=email;
-  const result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:MEDICACCESS_SITE_URL});
-  authMessage=result.error?(result.error.message||"Impossible d’envoyer le lien de récupération."):"Si un compte correspond à cette adresse, un e-mail de récupération a été envoyé. Vérifiez votre boîte de réception.";
+  const field = document.getElementById("authEmailInput");
+  const button = document.querySelector('button[onclick="requestPasswordReset()"]');
+  const email = String(field?.value || "").trim().toLowerCase();
+  if(!email){
+    authMessage = "Saisissez d’abord votre adresse e-mail dans le champ de connexion.";
+    renderLogin();
+    return;
+  }
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+    authMessage = "Cette adresse e-mail ne semble pas valide.";
+    renderLogin();
+    return;
+  }
+  authEmail = email;
+  if(button){ button.disabled = true; button.textContent = "Envoi en cours…"; }
+  try{
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: MEDICACCESS_SITE_URL
+    });
+    authMessage = error
+      ? "Envoi impossible : " + (error.message || "erreur inconnue")
+      : "Demande envoyée. Vérifiez votre boîte de réception et vos courriers indésirables. Ouvrez le lien sur cet appareil.";
+  }catch(error){
+    authMessage = "Erreur lors de l’envoi : " + (error?.message || "connexion indisponible");
+  }
   renderLogin();
 }
 
@@ -1002,6 +1021,7 @@ async function logout(){
 }
 
 async function handleAuthSession(session){
+  if(passwordRecoveryMode) return;
   const version = ++authStateVersion;
   if(!session || !session.user){ currentUser = null; patients = []; authReady = true; render(); return; }
   const user = session.user;
@@ -1022,9 +1042,27 @@ async function handleAuthSession(session){
 }
 
 async function initializeAuth(){
-  authReady = false; render();
-  supabaseClient.auth.onAuthStateChange((event, session) => { if(event==="PASSWORD_RECOVERY"){ passwordRecoveryMode=true; authReady=true; setTimeout(()=>renderPasswordRecovery(),0); return; } setTimeout(() => handleAuthSession(session), 0); });
+  authReady = false;
+  const recoveryInUrl = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("type") === "recovery"
+    || new URLSearchParams(window.location.search).get("type") === "recovery";
+  if(recoveryInUrl) passwordRecoveryMode = true;
+  render();
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if(event === "PASSWORD_RECOVERY"){
+      passwordRecoveryMode = true;
+      authStateVersion++;
+      authReady = true;
+      setTimeout(() => renderPasswordRecovery(), 0);
+      return;
+    }
+    if(!passwordRecoveryMode) setTimeout(() => handleAuthSession(session), 0);
+  });
+  if(passwordRecoveryMode){
+    authReady = true;
+    renderPasswordRecovery();
+  }
   const result = await supabaseClient.auth.getSession();
+  if(passwordRecoveryMode) return;
   if(result.error){ authMessage = "Impossible de restaurer la session : " + result.error.message; authReady = true; render(); return; }
   await handleAuthSession(result.data.session);
 }
