@@ -10,6 +10,7 @@ on:
       - "package-lock.json"
       - "capacitor.config.json"
       - "index.html"
+      - "medicaccess-evolution.js"
       - ".github/workflows/android-beta.yml"
 
 permissions:
@@ -40,6 +41,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          cp medicaccess-evolution.js www/medicaccess-evolution.js
 
       - name: Generate Android project
         run: npx cap add android
