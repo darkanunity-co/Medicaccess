@@ -1,9 +1,5 @@
 {
   "appId": "com.medicaccess.app",
   "appName": "MedicAccess",
-  "webDir": "www",
-  "server": {
-    "url": "https://darkanunity-co.github.io/Medicaccess/",
-    "cleartext": false
-  }
+  "webDir": "www"
 }
