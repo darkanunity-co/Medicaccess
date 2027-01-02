@@ -211,6 +211,8 @@
     if (!currentUser || currentUser.role !== "patient" || document.getElementById("medicaccess-patient-phase-two")) return;
     const familyCard = document.getElementById("medicaccess-family");
     if (!familyCard) return;
+    const card = el("div",{id:"medicaccess-patient-phase-two",class:"card"},"<h3>Historique médical complémentaire</h3><p class='muted'>Chargement des rubriques médicales…</p>");
+    familyCard.insertAdjacentElement("afterend",card);
     const patientResult = await supabaseClient.from("patients").select("id,display_name").eq("created_by",currentUser.id);
     if (patientResult.error) return;
     const ids = (patientResult.data || []).map(x => x.id);
@@ -224,7 +226,7 @@
       supabaseClient.from("medical_procedures").select("patient_id,procedure_name,performed_at,indication,outcome").in("patient_id",ids).order("performed_at",{ascending:false})
     ]);
     const errors = tables.filter(x => x.error);
-    const card = el("div",{id:"medicaccess-patient-phase-two",class:"card"},"<h3>Historique médical complémentaire</h3><p class='muted'>Vaccinations, hospitalisations, imagerie, documents et actes médicaux associés à vos dossiers familiaux.</p>");
+    card.innerHTML = "<h3>Historique médical complémentaire</h3><p class='muted'>Vaccinations, hospitalisations, imagerie, documents et actes médicaux associés à vos dossiers familiaux.</p>";
     const labels = ["Vaccinations","Hospitalisations","Imagerie médicale","Documents médicaux","Actes médicaux"];
     if (errors.length) card.innerHTML += "<p class='notice'>Certaines rubriques n’ont pas pu être chargées : " + esc(errors[0].error.message) + "</p>";
     const configs = [
@@ -241,7 +243,6 @@
           lines:configs[i].lines
         });
     });
-    familyCard.insertAdjacentElement("afterend",card);
   }
   async function enhanceProfessionalMedicalModules() {
     if (!currentUser || !["doctor","nurse","lab"].includes(currentUser.role)) return;
