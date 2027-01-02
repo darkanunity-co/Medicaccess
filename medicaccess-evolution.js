@@ -143,7 +143,7 @@
         status.textContent = "QR détecté. Envoi de la demande…";
         const id = String(decoded || "").trim();
         if (!uuidOk(id)) { status.textContent = "Le QR ne contient pas un UUID patient valide."; button.disabled = false; return; }
-        const result = await supabaseClient.from("access_requests").insert({patient_id:id});
+        const result = await supabaseClient.from("access_requests").insert({patient_id:id,professional_id:currentUser.id});
         if (result.error) status.textContent = "Demande impossible : " + result.error.message;
         else { status.textContent = "Demande envoyée. Le patient ou son responsable doit l’accepter."; await renderProfessionalGate(); }
         button.disabled = false;
