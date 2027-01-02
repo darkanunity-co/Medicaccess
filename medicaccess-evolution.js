@@ -195,6 +195,116 @@
       await enhanceAdminRefresh(list);
     }));
   }
+
+  function dateLabel(value) {
+    if (!value) return "Date non renseignée";
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? esc(value) : d.toLocaleString("fr-FR");
+  }
+  function renderPhaseTwoRows(rows, title, fields) {
+    if (!rows || !rows.length) return "<p class='empty'>Aucune donnée enregistrée.</p>";
+    return rows.map(row => "<div class='item'><b>" + esc(fields.title(row)) + "</b>" +
+      fields.lines(row).map(line => "<p>" + line + "</p>").join("") +
+      "</div>").join("");
+  }
+  async function enhancePatientMedicalModules() {
+    if (!currentUser || currentUser.role !== "patient" || document.getElementById("medicaccess-patient-phase-two")) return;
+    const familyCard = document.getElementById("medicaccess-family");
+    if (!familyCard) return;
+    const patientResult = await supabaseClient.from("patients").select("id,display_name").eq("created_by",currentUser.id);
+    if (patientResult.error) return;
+    const ids = (patientResult.data || []).map(x => x.id);
+    if (!ids.includes(currentUser.id)) ids.push(currentUser.id);
+    const names = new Map((patientResult.data || []).map(x => [x.id,x.display_name]));
+    const tables = await Promise.all([
+      supabaseClient.from("vaccinations").select("patient_id,vaccine_name,dose,administered_at,next_due_at").in("patient_id",ids).order("administered_at",{ascending:false}),
+      supabaseClient.from("hospitalizations").select("patient_id,facility_name,admission_at,discharge_at,reason,diagnosis,summary").in("patient_id",ids).order("admission_at",{ascending:false}),
+      supabaseClient.from("medical_imaging").select("patient_id,modality,body_region,performed_at,report").in("patient_id",ids).order("performed_at",{ascending:false}),
+      supabaseClient.from("medical_documents").select("patient_id,document_type,title,document_date,notes").in("patient_id",ids).order("created_at",{ascending:false}),
+      supabaseClient.from("medical_procedures").select("patient_id,procedure_name,performed_at,indication,outcome").in("patient_id",ids).order("performed_at",{ascending:false})
+    ]);
+    const errors = tables.filter(x => x.error);
+    const card = el("div",{id:"medicaccess-patient-phase-two",class:"card"},"<h3>Historique médical complémentaire</h3><p class='muted'>Vaccinations, hospitalisations, imagerie, documents et actes médicaux associés à vos dossiers familiaux.</p>");
+    const labels = ["Vaccinations","Hospitalisations","Imagerie médicale","Documents médicaux","Actes médicaux"];
+    if (errors.length) card.innerHTML += "<p class='notice'>Certaines rubriques n’ont pas pu être chargées : " + esc(errors[0].error.message) + "</p>";
+    const configs = [
+      {title:r=>r.vaccine_name,lines:r=>["Dose : "+esc(r.dose||"Non renseignée"),"Date : "+dateLabel(r.administered_at),"Prochain rappel : "+dateLabel(r.next_due_at)]},
+      {title:r=>r.reason,lines:r=>["Établissement : "+esc(r.facility_name||"Non renseigné"),"Admission : "+dateLabel(r.admission_at),"Sortie : "+dateLabel(r.discharge_at),"Diagnostic : "+esc(r.diagnosis||"Non renseigné")]},
+      {title:r=>r.modality+" · "+(r.body_region||"Zone non précisée"),lines:r=>["Date : "+dateLabel(r.performed_at),"Compte rendu : "+esc(r.report||"Non renseigné")]},
+      {title:r=>r.title,lines:r=>["Type : "+esc(r.document_type),"Date : "+dateLabel(r.document_date),"Note : "+esc(r.notes||"")]},
+      {title:r=>r.procedure_name,lines:r=>["Date : "+dateLabel(r.performed_at),"Indication : "+esc(r.indication||"Non renseignée"),"Résultat : "+esc(r.outcome||"Non renseigné")]}
+    ];
+    tables.forEach((result,i) => {
+      card.innerHTML += "<h3 style='margin-top:18px'>" + labels[i] + "</h3>" +
+        renderPhaseTwoRows(result.data || [],labels[i],{
+          title:r=>(names.get(r.patient_id)||"Patient")+" · "+configs[i].title(r),
+          lines:configs[i].lines
+        });
+    });
+    familyCard.insertAdjacentElement("afterend",card);
+  }
+  async function enhanceProfessionalMedicalModules() {
+    if (!currentUser || !["doctor","nurse","lab"].includes(currentUser.role)) return;
+    const root = document.getElementById("professionalRecord");
+    if (!root || !root.textContent.trim() || document.getElementById("medicaccess-professional-phase-two")) return;
+    const match = root.textContent.match(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i);
+    if (!match) return;
+    const patientId = match[0];
+    const roles = currentUser.role;
+    const card = el("div",{id:"medicaccess-professional-phase-two",class:"card"},"<h3>Modules médicaux complémentaires</h3><p class='muted'>Les ajouts sont soumis aux autorisations professionnelles et à l’accord d’accès déjà accordé par le patient.</p><div id='medicaccess-phase-two-list'>Chargement…</div>");
+    root.appendChild(card);
+    async function refresh() {
+      const [vacc, hosp, imaging, docs, procedures] = await Promise.all([
+        supabaseClient.from("vaccinations").select("vaccine_name,dose,administered_at,next_due_at").eq("patient_id",patientId).order("administered_at",{ascending:false}),
+        supabaseClient.from("hospitalizations").select("facility_name,admission_at,discharge_at,reason,diagnosis,summary").eq("patient_id",patientId).order("admission_at",{ascending:false}),
+        supabaseClient.from("medical_imaging").select("modality,body_region,performed_at,report").eq("patient_id",patientId).order("performed_at",{ascending:false}),
+        supabaseClient.from("medical_documents").select("document_type,title,document_date,notes").eq("patient_id",patientId).order("created_at",{ascending:false}),
+        supabaseClient.from("medical_procedures").select("procedure_name,performed_at,indication,outcome").eq("patient_id",patientId).order("performed_at",{ascending:false})
+      ]);
+      const target = document.getElementById("medicaccess-phase-two-list");
+      if (!target) return;
+      const results=[vacc,hosp,imaging,docs,procedures];
+      const names=["Vaccinations","Hospitalisations","Imagerie","Documents médicaux","Actes médicaux"];
+      const configs=[
+        {title:r=>r.vaccine_name,lines:r=>["Dose : "+esc(r.dose||"Non renseignée"),"Date : "+dateLabel(r.administered_at),"Rappel : "+dateLabel(r.next_due_at)]},
+        {title:r=>r.reason,lines:r=>["Établissement : "+esc(r.facility_name||"Non renseigné"),"Admission : "+dateLabel(r.admission_at),"Sortie : "+dateLabel(r.discharge_at),"Diagnostic : "+esc(r.diagnosis||"")]},
+        {title:r=>r.modality+" · "+(r.body_region||"Zone non précisée"),lines:r=>["Date : "+dateLabel(r.performed_at),"Compte rendu : "+esc(r.report||"")]},
+        {title:r=>r.title,lines:r=>["Type : "+esc(r.document_type),"Date : "+dateLabel(r.document_date),"Note : "+esc(r.notes||"")]},
+        {title:r=>r.procedure_name,lines:r=>["Date : "+dateLabel(r.performed_at),"Indication : "+esc(r.indication||""),"Résultat : "+esc(r.outcome||"")]}
+      ];
+      target.innerHTML=results.map((r,i)=>"<h3 style='margin-top:16px'>"+names[i]+"</h3>"+(r.error?"<p class='notice'>"+esc(r.error.message)+"</p>":renderPhaseTwoRows(r.data||[],names[i],configs[i]))).join("");
+    }
+    let forms="";
+    if (roles==="doctor" || roles==="nurse") {
+      forms += "<h3>Ajouter une vaccination</h3><form id='medicaccess-vacc-form'><label>Vaccin</label><input name='vaccine_name' required><label>Dose</label><input name='dose'><label>Date d’administration</label><input name='administered_at' type='date' required><label>Prochain rappel</label><input name='next_due_at' type='date'><label>Lot</label><input name='batch_number'><label>Note</label><textarea name='notes'></textarea><button class='btn'>Enregistrer la vaccination</button></form>";
+      forms += "<h3 style='margin-top:20px'>Ajouter une hospitalisation</h3><form id='medicaccess-hosp-form'><label>Établissement</label><input name='facility_name'><label>Motif</label><input name='reason' required><label>Admission</label><input name='admission_at' type='datetime-local' required><label>Sortie</label><input name='discharge_at' type='datetime-local'><label>Diagnostic</label><textarea name='diagnosis'></textarea><label>Résumé</label><textarea name='summary'></textarea><button class='btn'>Enregistrer l’hospitalisation</button></form>";
+      forms += "<h3 style='margin-top:20px'>Ajouter un acte médical</h3><form id='medicaccess-procedure-form'><label>Acte</label><input name='procedure_name' required><label>Date</label><input name='performed_at' type='datetime-local' required><label>Indication</label><textarea name='indication'></textarea><label>Résultat</label><textarea name='outcome'></textarea><button class='btn'>Enregistrer l’acte</button></form>";
+    }
+    if (roles==="doctor" || roles==="lab") {
+      forms += "<h3 style='margin-top:20px'>Ajouter une imagerie</h3><form id='medicaccess-imaging-form'><label>Modalité</label><select name='modality' required><option value=''>Choisir…</option><option>Radiographie</option><option>Échographie</option><option>Scanner</option><option>IRM</option><option>Autre</option></select><label>Zone examinée</label><input name='body_region'><label>Date</label><input name='performed_at' type='datetime-local' required><label>Compte rendu</label><textarea name='report'></textarea><button class='btn'>Enregistrer l’imagerie</button></form>";
+    }
+    forms += "<p class='notice'>Le stockage et le téléversement des fichiers PDF/images ne sont pas encore activés. Aucun document ne doit être envoyé vers un stockage public.</p>";
+    card.insertAdjacentHTML("beforeend",forms);
+    const bind = (id, table, build) => {
+      const form=document.getElementById(id);
+      if (!form) return;
+      form.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const values=new FormData(form);
+        const row=build(values);
+        const result=await supabaseClient.from(table).insert(row);
+        if(result.error){alert("Enregistrement refusé : "+result.error.message);return;}
+        form.reset();
+        await refresh();
+      });
+    };
+    bind("medicaccess-vacc-form","vaccinations",f=>({patient_id:patientId,professional_id:currentUser.id,vaccine_name:String(f.get("vaccine_name")),dose:String(f.get("dose")||"")||null,administered_at:f.get("administered_at"),next_due_at:f.get("next_due_at")||null,batch_number:String(f.get("batch_number")||"")||null,notes:String(f.get("notes")||"")||null}));
+    bind("medicaccess-hosp-form","hospitalizations",f=>({patient_id:patientId,professional_id:currentUser.id,facility_name:String(f.get("facility_name")||"")||null,reason:String(f.get("reason")),admission_at:new Date(f.get("admission_at")).toISOString(),discharge_at:f.get("discharge_at")?new Date(f.get("discharge_at")).toISOString():null,diagnosis:String(f.get("diagnosis")||"")||null,summary:String(f.get("summary")||"")||null}));
+    bind("medicaccess-imaging-form","medical_imaging",f=>({patient_id:patientId,professional_id:currentUser.id,modality:String(f.get("modality")),body_region:String(f.get("body_region")||"")||null,performed_at:new Date(f.get("performed_at")).toISOString(),report:String(f.get("report")||"")||null}));
+    bind("medicaccess-procedure-form","medical_procedures",f=>({patient_id:patientId,professional_id:currentUser.id,procedure_name:String(f.get("procedure_name")),performed_at:new Date(f.get("performed_at")).toISOString(),indication:String(f.get("indication")||"")||null,outcome:String(f.get("outcome")||"")||null}));
+    await refresh();
+  }
+
   async function enhance() {
     try {
       await Promise.all([
@@ -206,14 +316,14 @@
     if (!app) return;
     const observer = new MutationObserver(() => {
       if (typeof currentUser === "undefined" || !currentUser) return;
-      if (currentUser.role === "patient") enhancePatient();
-      else if (["doctor","nurse","lab"].includes(currentUser.role)) enhanceProfessional();
+      if (currentUser.role === "patient") { enhancePatient(); enhancePatientMedicalModules(); }
+      else if (["doctor","nurse","lab"].includes(currentUser.role)) { enhanceProfessional(); enhanceProfessionalMedicalModules(); }
       else if (currentUser.role === "admin") enhanceAdmin();
     });
     observer.observe(app,{childList:true,subtree:true});
     if (currentUser) {
-      if (currentUser.role === "patient") enhancePatient();
-      else if (["doctor","nurse","lab"].includes(currentUser.role)) enhanceProfessional();
+      if (currentUser.role === "patient") { enhancePatient(); enhancePatientMedicalModules(); }
+      else if (["doctor","nurse","lab"].includes(currentUser.role)) { enhanceProfessional(); enhanceProfessionalMedicalModules(); }
       else if (currentUser.role === "admin") enhanceAdmin();
     }
   }
