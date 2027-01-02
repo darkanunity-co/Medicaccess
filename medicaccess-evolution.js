@@ -405,12 +405,37 @@
   }
 
 
+  const appearanceKey="medicaccess_appearance_v1";
+  const appearancePresets={ocean:{label:"Océan",primary:"#1676a8",dark:"#123653",bg:"#eaf3f8",surface:"#ffffff",soft:"#dcecf5",border:"#cbdde8"},forest:{label:"Forêt",primary:"#287a61",dark:"#173d32",bg:"#edf4ef",surface:"#ffffff",soft:"#dceee4",border:"#d0e1d6"},lavender:{label:"Lavande",primary:"#7661a8",dark:"#342b4e",bg:"#f1eef8",surface:"#ffffff",soft:"#e8e0f5",border:"#dcd4eb"},sunset:{label:"Terracotta",primary:"#b65c43",dark:"#4a3029",bg:"#f7eee9",surface:"#fffaf7",soft:"#f4e2d8",border:"#ead5c9"},midnight:{label:"Nuit",primary:"#65a9df",dark:"#e6eef8",bg:"#101b2a",surface:"#19283a",soft:"#263d55",border:"#344b63"}};
+  function readAppearance(){try{return JSON.parse(localStorage.getItem(appearanceKey)||"{}")}catch(_){return {}}}
+  function applyAppearance(c){const p=appearancePresets[c.preset]||appearancePresets.ocean,x=c.custom||{},r=document.documentElement;r.style.setProperty("--primary",x.primary||p.primary);r.style.setProperty("--primary-dark",x.primaryDark||p.dark);r.style.setProperty("--dark",p.dark);r.style.setProperty("--bg",p.bg);r.style.setProperty("--white",p.surface);r.style.setProperty("--soft",p.soft);r.style.setProperty("--border",p.border);r.style.setProperty("--user-wallpaper",c.wallpaper?"url('"+c.wallpaper+"')":"none");document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===c.preset));const a=document.getElementById("medicaccess-primary-color"),d=document.getElementById("medicaccess-dark-color");if(a)a.value=x.primary||p.primary;if(d)d.value=x.primaryDark||p.dark}
+  function saveAppearance(c){try{localStorage.setItem(appearanceKey,JSON.stringify(c));applyAppearance(c);return true}catch(_){alert("Image trop volumineuse. Choisissez une image plus légère.");return false}}
+  function openAppearancePanel(){let panel=document.getElementById("medicaccess-appearance-panel");if(!panel){panel=el("div",{id:"medicaccess-appearance-panel",class:"medic-appearance-backdrop",role:"dialog","aria-modal":"true"},"<section class='medic-appearance-panel'><div class='medic-appearance-head'><h2>Personnaliser l’interface</h2><button type='button' class='medic-appearance-close'>×</button></div><p class='muted'>Thèmes, couleurs et image de fond. L’image reste sur cet appareil.</p><h3>Thèmes prédéfinis</h3><div class='medic-theme-grid'>"+Object.entries(appearancePresets).map(([k,v])=>"<button type='button' class='medic-theme-choice' data-theme-choice='"+k+"'><span class='medic-theme-swatch' style='--swatch:"+v.primary+";--swatch-bg:"+v.bg+"'></span>"+v.label+"</button>").join("")+"</div><h3>Palette personnalisée</h3><div class='medic-color-grid'><label>Couleur principale<input id='medicaccess-primary-color' type='color'></label><label>Couleur des textes<input id='medicaccess-dark-color' type='color'></label></div><h3>Image de fond</h3><label class='medic-upload-label'>Choisir une image du téléphone<input id='medicaccess-wallpaper-file' type='file' accept='image/*'></label><p id='medicaccess-wallpaper-status' class='muted'>Image stockée localement, non envoyée à Supabase.</p><div class='medic-appearance-actions'><button type='button' class='btn secondary' id='medicaccess-wallpaper-remove'>Retirer l’image</button><button type='button' class='btn' id='medicaccess-appearance-save'>Enregistrer</button></div></section>");document.body.appendChild(panel);panel.querySelector(".medic-appearance-close").onclick=()=>panel.classList.remove("visible");panel.onclick=e=>{if(e.target===panel)panel.classList.remove("visible")};panel.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{const c=readAppearance();c.preset=b.dataset.themeChoice;c.custom={};saveAppearance(c)});panel.querySelector("#medicaccess-wallpaper-file").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){alert("Choisissez une image.");return}const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const z=Math.min(1,1280/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*z);cv.height=Math.round(img.height*z);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);const c=readAppearance();c.wallpaper=cv.toDataURL("image/jpeg",.72);URL.revokeObjectURL(url);saveAppearance(c);panel.querySelector("#medicaccess-wallpaper-status").textContent="Image enregistrée sur cet appareil."};img.onerror=()=>{URL.revokeObjectURL(url)};img.src=url};panel.querySelector("#medicaccess-wallpaper-remove").onclick=()=>{const c=readAppearance();delete c.wallpaper;saveAppearance(c);panel.querySelector("#medicaccess-wallpaper-status").textContent="Image retirée."};panel.querySelector("#medicaccess-appearance-save").onclick=()=>{const c=readAppearance();c.custom={primary:panel.querySelector("#medicaccess-primary-color").value,primaryDark:panel.querySelector("#medicaccess-dark-color").value};saveAppearance(c);panel.classList.remove("visible")}}applyAppearance(readAppearance());panel.classList.add("visible")}
+  function installAppearanceButton(){if(!currentUser||document.getElementById("medicaccess-appearance-button"))return;const h=document.querySelector("body>header");if(!h)return;const b=el("button",{id:"medicaccess-appearance-button",type:"button",class:"btn secondary"},"Apparence");b.onclick=openAppearancePanel;const logout=document.getElementById("logoutBtn");if(logout)logout.insertAdjacentElement("beforebegin",b);else h.appendChild(b)}
+
   function installMedicAccessLayout() {
     if (document.getElementById("medicaccess-layout-style")) return;
     const style = document.createElement("style");
     style.id = "medicaccess-layout-style";
     style.textContent = `
       .medic-disclosure{padding:0;overflow:hidden}
+      :root{--user-wallpaper:none}
+      body{background-image:linear-gradient(rgba(244,247,251,.76),rgba(244,247,251,.84)),var(--user-wallpaper),radial-gradient(ellipse at 8% 4%,rgba(91,166,218,.13),transparent 34rem);background-attachment:fixed;background-size:cover;background-position:center}
+      #app{width:min(100%,1080px);margin-inline:auto}#page{width:100%;min-width:0}
+      #page>.card,#page>.medic-disclosure,#page>section,#page>article{width:min(100%,820px);min-width:0;margin:0 auto 16px}
+      .card,.medic-disclosure,.medic-form-disclosure{min-width:0;overflow-wrap:anywhere}
+      .card p,.card label,.card h2,.card h3,.item{min-width:0;overflow-wrap:anywhere}
+      .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+      .quick-nav,nav{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;max-width:100%;white-space:nowrap;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+      .quick-nav a,nav button{flex:0 0 auto;scroll-snap-align:center}
+      .medic-appearance-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(9,20,34,.58);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+      .medic-appearance-backdrop.visible{display:flex}.medic-appearance-panel{width:min(100%,560px);max-height:90dvh;overflow:auto;background:var(--white);color:var(--dark);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+      .medic-appearance-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.medic-appearance-close{width:40px;height:40px;border:0;border-radius:12px;background:var(--soft);color:var(--dark);font-size:25px}
+      .medic-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.medic-theme-choice{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--border);border-radius:13px;background:var(--white);color:var(--dark)}.medic-theme-choice.active{outline:2px solid var(--primary)}
+      .medic-theme-swatch{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:linear-gradient(135deg,var(--swatch) 50%,var(--swatch-bg) 50%);border:1px solid var(--border)}
+      .medic-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.medic-color-grid input{height:44px;padding:4px}.medic-upload-label{display:block;padding:13px;border:1px dashed var(--primary);border-radius:13px;background:var(--soft)}.medic-upload-label input{margin-top:8px;background:transparent;border:0;padding:4px}.medic-appearance-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}
+      @media(max-width:600px){#app{padding:13px 10px 30px}#page>.card,#page>.medic-disclosure,#page>section,#page>article{width:100%;max-width:calc(100vw - 20px);padding:15px;margin-inline:auto}.grid{grid-template-columns:minmax(0,1fr)}.medic-appearance-panel{padding:16px}}
+      @media(min-width:760px){#page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#page>.quick-nav,#page>#professionalRecord,#page>#medicaccess-professional-phase-two{grid-column:1/-1}#page>.card,#page>.medic-disclosure{width:100%;max-width:820px}}
       .medic-disclosure>.medic-disclosure-title,.medic-form-disclosure>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;font-weight:750;color:#173b5b}
       .medic-disclosure>.medic-disclosure-title::-webkit-details-marker,.medic-form-disclosure>summary::-webkit-details-marker{display:none}
       .medic-disclosure>.medic-disclosure-title:after,.medic-form-disclosure>summary:after{content:"＋";font-size:20px;color:#1769aa}
@@ -430,6 +455,7 @@
 
   async function enhance() {
     installMedicAccessLayout();
+    applyAppearance(readAppearance());
     try {
       await Promise.all([
         loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","qr"),
@@ -440,12 +466,14 @@
     if (!app) return;
     const observer = new MutationObserver(() => {
       if (typeof currentUser === "undefined" || !currentUser) return;
+      installAppearanceButton();
       if (currentUser.role === "patient") { enhancePatient(); enhancePatientMedicalModules(); }
       else if (["doctor","nurse","lab"].includes(currentUser.role)) { enhanceProfessional(); enhanceProfessionalMedicalModules(); }
       else if (currentUser.role === "admin") enhanceAdmin();
     });
     observer.observe(app,{childList:true,subtree:true});
     if (currentUser) {
+      installAppearanceButton();
       if (currentUser.role === "patient") { enhancePatient(); enhancePatientMedicalModules(); }
       else if (["doctor","nurse","lab"].includes(currentUser.role)) { enhanceProfessional(); enhanceProfessionalMedicalModules(); }
       else if (currentUser.role === "admin") enhanceAdmin();
