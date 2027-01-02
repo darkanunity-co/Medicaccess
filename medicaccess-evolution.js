@@ -110,18 +110,87 @@
       });
     });
   }
+
+  function disclosure(node, title, open=false) {
+    if (!node || node.dataset.disclosureWrapped === "1") return node;
+    const details = document.createElement("details");
+    details.className = "card medic-disclosure";
+    if (open) details.open = true;
+    const summary = document.createElement("summary");
+    summary.className = "medic-disclosure-title";
+    summary.textContent = title;
+    node.dataset.disclosureWrapped = "1";
+    details.append(summary, node);
+    return details;
+  }
+
+  function addPatientSettings(profile) {
+    if (document.getElementById("medicaccess-personal-settings")) return;
+    const settings = el("details", {id:"medicaccess-personal-settings",class:"card medic-disclosure"},
+      "<summary class='medic-disclosure-title'>Mes informations personnelles <span class='muted'>Modifier</span></summary>" +
+      "<p class='muted'>Ces informations servent à identifier et contacter le patient. Elles ne remplacent pas les données médicales.</p>" +
+      "<form id='medicaccess-personal-form'>" +
+      "<label>Nom complet</label><input name='display_name' maxlength='140' required value='" + esc(profile.display_name || currentUser.name || "") + "'>" +
+      "<label>Numéro de téléphone</label><input name='phone' type='tel' inputmode='tel' autocomplete='tel' maxlength='30' value='" + esc(profile.phone || "") + "' placeholder='Ex. +237 …'>" +
+      "<label>Date de naissance</label><input name='date_of_birth' type='date' value='" + esc(profile.date_of_birth || "") + "'>" +
+      "<label>Sexe</label><select name='sex'><option value=''>Non renseigné</option><option value='female' " + (profile.sex === "female" ? "selected" : "") + ">Féminin</option><option value='male' " + (profile.sex === "male" ? "selected" : "") + ">Masculin</option><option value='unknown' " + (profile.sex === "unknown" ? "selected" : "") + ">Préfère ne pas préciser</option></select>" +
+      "<label>Adresse e-mail du compte</label><input value='" + esc(currentUser.email || "") + "' readonly>" +
+      "<button class='btn' type='submit'>Enregistrer mes informations</button><p id='medicaccess-personal-status' class='muted' aria-live='polite'></p></form>");
+    const profileCard = document.getElementById("patient-profile");
+    if (profileCard) profileCard.insertAdjacentElement("afterend", settings);
+    const form = document.getElementById("medicaccess-personal-form");
+    form?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = form.querySelector("button[type='submit'],button:not([type])");
+      const status = document.getElementById("medicaccess-personal-status");
+      const f = new FormData(form);
+      const displayName = String(f.get("display_name") || "").trim();
+      const phone = String(f.get("phone") || "").trim();
+      const dateOfBirth = String(f.get("date_of_birth") || "") || null;
+      const sex = String(f.get("sex") || "") || null;
+      if (!displayName) { status.textContent = "Le nom complet est obligatoire."; return; }
+      if (button) { button.disabled = true; button.textContent = "Enregistrement…"; }
+      const profileUpdate = await supabaseClient.from("profiles").update({display_name:displayName}).eq("id",currentUser.id);
+      if (profileUpdate.error) {
+        status.textContent = "Mise à jour du nom impossible : " + profileUpdate.error.message;
+        if (button) { button.disabled = false; button.textContent = "Enregistrer mes informations"; }
+        return;
+      }
+      let patientUpdate = await supabaseClient.from("patient_profiles").update({phone,date_of_birth:dateOfBirth,sex}).eq("user_id",currentUser.id).select("user_id");
+      if (!patientUpdate.error && (!patientUpdate.data || !patientUpdate.data.length)) {
+        patientUpdate = await supabaseClient.from("patient_profiles").insert({user_id:currentUser.id,phone,date_of_birth:dateOfBirth,sex});
+      }
+      if (patientUpdate.error) {
+        status.textContent = "Nom enregistré, mais profil patient incomplet : " + patientUpdate.error.message;
+      } else {
+        currentUser.name = displayName;
+        const localPatient = (patients || []).find(p => p.id === currentUser.id);
+        if (localPatient) { localPatient.name = displayName; localPatient.phone = phone; localPatient.birth = dateOfBirth || ""; localPatient.sex = sex || ""; }
+        const heading = document.querySelector("#patient-profile p");
+        if (heading) heading.textContent = "Bienvenue, " + displayName;
+        status.textContent = "Informations personnelles enregistrées.";
+      }
+      if (button) { button.disabled = false; button.textContent = "Enregistrer mes informations"; }
+    });
+  }
   function enhancePatient() {
     if (!currentUser || currentUser.role !== "patient") return;
     const profile = document.getElementById("patient-profile");
     if (!profile) return;
+    addPatientSettings({
+      display_name: currentUser.name,
+      phone: (patients || []).find(p => p.id === currentUser.id)?.phone || "",
+      date_of_birth: (patients || []).find(p => p.id === currentUser.id)?.birth || "",
+      sex: (patients || []).find(p => p.id === currentUser.id)?.sex || ""
+    });
     if (!document.getElementById("medicaccess-own-qr")) {
       const qrCard = el("div", {id:"medicaccess-own-qr", class:"card"}, "<h3>Mon QR code patient</h3><p class='muted'>Présentez ce code au professionnel. Il contient uniquement votre UUID.</p><div id='medicaccess-own-qr-image' style='width:170px;min-height:170px;margin:12px auto'></div><p class='notice'>Le scan identifie le dossier. Il ne donne aucun accès automatique aux données médicales.</p>");
-      profile.appendChild(qrCard);
+      profile.appendChild(disclosure(qrCard, "Mon QR code patient"));
       makeQr(document.getElementById("medicaccess-own-qr-image"), currentUser.id);
     }
     if (!document.getElementById("medicaccess-family")) {
       const card = el("div", {id:"medicaccess-family", class:"card"}, "<h3>Profils familiaux</h3><p class='muted'>Chaque enfant ou personne à charge possède son propre dossier et son propre QR code. La responsabilité doit être vérifiée avant de partager l’accès avec d’autres personnes.</p><form id='medicaccess-family-create'><label>Nom complet</label><input name='name' maxlength='140' required><label>Date de naissance</label><input name='dob' type='date'><label>Sexe</label><select name='sex'><option value=''>Non renseigné</option><option value='female'>Féminin</option><option value='male'>Masculin</option><option value='unknown'>Inconnu</option></select><label>Votre lien</label><select name='relationship' required><option value=''>Choisir…</option><option>Parent</option><option>Tuteur légal</option><option>Responsable</option></select><button class='btn'>Créer un profil familial</button></form><hr style='border:0;border-top:1px solid #e4eaf1;margin:18px 0'><h3>Relier un profil existant</h3><form id='medicaccess-family-link'><label>UUID du patient</label><input name='patient_id' required><label>Lien avec le patient</label><input name='relationship' required maxlength='60'><button class='btn secondary'>Envoyer une demande de liaison</button></form><div id='medicaccess-family-list'></div><h3 style='margin-top:18px'>Demandes d’accès aux profils familiaux</h3><div id='medicaccess-family-requests'></div>");
-      profile.insertAdjacentElement("afterend", card);
+      profile.insertAdjacentElement("afterend", disclosure(card, "Profils familiaux et responsables"));
       const list = document.getElementById("medicaccess-family-list");
       document.getElementById("medicaccess-family-create").addEventListener("submit", e => addFamilyProfile(e, list));
       document.getElementById("medicaccess-family-link").addEventListener("submit", e => linkExistingFamily(e, list));
@@ -212,7 +281,7 @@
     const familyCard = document.getElementById("medicaccess-family");
     if (!familyCard) return;
     const card = el("div",{id:"medicaccess-patient-phase-two",class:"card"},"<h3>Historique médical complémentaire</h3><p class='muted'>Chargement des rubriques médicales…</p>");
-    familyCard.insertAdjacentElement("afterend",card);
+    familyCard.insertAdjacentElement("afterend",disclosure(card,"Historique médical complémentaire"));
     const patientResult = await supabaseClient.from("patients").select("id,display_name").eq("created_by",currentUser.id);
     if (patientResult.error) return;
     const ids = (patientResult.data || []).map(x => x.id);
@@ -286,6 +355,17 @@
     }
     forms += "<p class='notice'>Le stockage et le téléversement des fichiers PDF/images ne sont pas encore activés. Aucun document ne doit être envoyé vers un stockage public.</p>";
     card.insertAdjacentHTML("beforeend",forms);
+    card.querySelectorAll("form").forEach(form => {
+      const heading = form.previousElementSibling;
+      const title = heading && /^H[23]$/.test(heading.tagName) ? heading.textContent.trim() : "Ajouter une information";
+      if (heading && /^H[23]$/.test(heading.tagName)) heading.remove();
+      const details = document.createElement("details");
+      details.className = "medic-form-disclosure";
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      form.parentNode.insertBefore(details, form);
+      details.append(summary, form);
+    });
     const bind = (id, table, build) => {
       const form=document.getElementById(id);
       if (!form) return;
@@ -306,7 +386,32 @@
     await refresh();
   }
 
+
+  function installMedicAccessLayout() {
+    if (document.getElementById("medicaccess-layout-style")) return;
+    const style = document.createElement("style");
+    style.id = "medicaccess-layout-style";
+    style.textContent = `
+      .medic-disclosure{padding:0;overflow:hidden}
+      .medic-disclosure>.medic-disclosure-title,.medic-form-disclosure>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;font-weight:750;color:#173b5b}
+      .medic-disclosure>.medic-disclosure-title::-webkit-details-marker,.medic-form-disclosure>summary::-webkit-details-marker{display:none}
+      .medic-disclosure>.medic-disclosure-title:after,.medic-form-disclosure>summary:after{content:"＋";font-size:20px;color:#1769aa}
+      .medic-disclosure[open]>.medic-disclosure-title:after,.medic-form-disclosure[open]>summary:after{content:"−"}
+      .medic-disclosure> .card{margin:0;border:0;border-top:1px solid #e4eaf1;border-radius:0;box-shadow:none}
+      .medic-disclosure> .card:hover{transform:none}
+      .medic-form-disclosure{border:1px solid #e4eaf1;border-radius:13px;margin:12px 0;overflow:hidden;background:#fbfdff}
+      .medic-form-disclosure>summary{padding:13px 14px;font-size:14px}
+      .medic-form-disclosure>form{padding:0 14px 14px}
+      .quick-nav{display:flex;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;scroll-snap-type:x proximity}
+      .quick-nav a{scroll-snap-align:start;flex:0 0 auto}
+      @media(min-width:760px){#page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}#page>.quick-nav,#page>#professionalRecord,#page>#medicaccess-professional-phase-two{grid-column:1/-1}}
+      @media(max-width:759px){.medic-disclosure>.medic-disclosure-title,.medic-form-disclosure>summary{padding:14px}}
+    `;
+    document.head.appendChild(style);
+  }
+
   async function enhance() {
+    installMedicAccessLayout();
     try {
       await Promise.all([
         loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","qr"),
