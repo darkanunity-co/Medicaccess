@@ -222,10 +222,22 @@
       button.disabled = false;
     }
   }
+
+  function collapseProfessionalForm(form, title) {
+    if (!form || form.closest(".medic-form-disclosure")) return;
+    const details = document.createElement("details");
+    details.className = "medic-form-disclosure";
+    const summary = document.createElement("summary");
+    summary.textContent = title || "Saisir les informations";
+    form.parentNode.insertBefore(details, form);
+    details.append(summary, form);
+  }
   function enhanceProfessional() {
     if (!currentUser || !["doctor","nurse","lab"].includes(currentUser.role)) return;
     const card = document.getElementById("professional-request");
     if (!card || document.getElementById("medicaccess-scan-button")) return;
+    const requestForm = card.querySelector("form");
+    collapseProfessionalForm(requestForm, "Saisir l’UUID du patient");
     const button = el("button", {id:"medicaccess-scan-button",type:"button",class:"btn secondary"}, "Scanner le QR code patient");
     const area = el("div", {id:"medicaccess-qr-reader",style:"width:100%;max-width:420px;margin-top:12px"});
     const status = el("p", {id:"medicaccess-qr-status",class:"muted"});
@@ -320,6 +332,12 @@
     const match = root.textContent.match(/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i);
     if (!match) return;
     const patientId = match[0];
+    root.querySelectorAll("form").forEach(form => {
+      const heading = form.previousElementSibling;
+      const title = heading && /^H[23]$/.test(heading.tagName) ? heading.textContent.trim() : "Saisir les informations";
+      if (heading && /^H[23]$/.test(heading.tagName)) heading.remove();
+      collapseProfessionalForm(form, title);
+    });
     const roles = currentUser.role;
     const card = el("div",{id:"medicaccess-professional-phase-two",class:"card"},"<h3>Modules médicaux complémentaires</h3><p class='muted'>Les ajouts sont soumis aux autorisations professionnelles et à l’accord d’accès déjà accordé par le patient.</p><div id='medicaccess-phase-two-list'>Chargement…</div>");
     root.appendChild(card);
