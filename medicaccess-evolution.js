@@ -406,11 +406,11 @@
 
 
   const appearanceKey="medicaccess_appearance_v1";
-  const appearancePresets={ocean:{label:"Océan",primary:"#1676a8",dark:"#123653",bg:"#eaf3f8",surface:"#ffffff",soft:"#dcecf5",border:"#cbdde8"},forest:{label:"Forêt",primary:"#287a61",dark:"#173d32",bg:"#edf4ef",surface:"#ffffff",soft:"#dceee4",border:"#d0e1d6"},lavender:{label:"Lavande",primary:"#7661a8",dark:"#342b4e",bg:"#f1eef8",surface:"#ffffff",soft:"#e8e0f5",border:"#dcd4eb"},sunset:{label:"Terracotta",primary:"#b65c43",dark:"#4a3029",bg:"#f7eee9",surface:"#fffaf7",soft:"#f4e2d8",border:"#ead5c9"},midnight:{label:"Nuit",primary:"#65a9df",dark:"#e6eef8",bg:"#101b2a",surface:"#19283a",soft:"#263d55",border:"#344b63"}};
+  const appearancePresets={ocean:{label:"Océan",primary:"#1676a8",dark:"#123653",text:"#17324a",bg:"#eaf3f8",surface:"#ffffff",soft:"#dcecf5",border:"#cbdde8"},forest:{label:"Forêt",primary:"#287a61",dark:"#173d32",text:"#18392f",bg:"#edf4ef",surface:"#ffffff",soft:"#dceee4",border:"#d0e1d6"},lavender:{label:"Lavande",primary:"#7661a8",dark:"#342b4e",text:"#302844",bg:"#f1eef8",surface:"#ffffff",soft:"#e8e0f5",border:"#dcd4eb"},sunset:{label:"Terracotta",primary:"#b65c43",dark:"#4a3029",text:"#493129",bg:"#f7eee9",surface:"#fffaf7",soft:"#f4e2d8",border:"#ead5c9"},midnight:{label:"Nuit",primary:"#65a9df",dark:"#0b1726",text:"#e6eef8",bg:"#101b2a",surface:"#19283a",soft:"#263d55",border:"#344b63"}};
   function readAppearance(){try{return JSON.parse(localStorage.getItem(appearanceKey)||"{}")}catch(_){return {}}}
   function applyAppearance(c){
     const p=appearancePresets[c.preset]||appearancePresets.ocean,x=c.custom||{},r=document.documentElement;
-    const text=x.primaryDark||p.dark;
+    const text=x.primaryDark||p.text;
     r.style.setProperty("--primary",x.primary||p.primary);
     r.style.setProperty("--primary-dark",text);
     r.style.setProperty("--dark",text);
@@ -423,21 +423,30 @@
     let themeStyle=document.getElementById("medicaccess-theme-overrides");
     if(!themeStyle){themeStyle=document.createElement("style");themeStyle.id="medicaccess-theme-overrides";document.head.appendChild(themeStyle)}
     themeStyle.textContent=`
-      body{background-color:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--bg) 78%,transparent),color-mix(in srgb,var(--bg) 84%,transparent)),var(--user-wallpaper),radial-gradient(ellipse at 8% 4%,color-mix(in srgb,var(--primary) 15%,transparent),transparent 34rem)!important;color:var(--dark)!important}
-      #app,#page{color:var(--dark)!important}
-      #page>.card,#page>.medic-disclosure,#page>article,#page>section,.card:not(.hero),.stat,.item,.medic-disclosure,.medic-form-disclosure{background-color:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important}
+      body{background-color:var(--bg)!important;background-image:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 88%,transparent)),var(--user-wallpaper),radial-gradient(ellipse at 8% 4%,color-mix(in srgb,var(--primary) 15%,transparent),transparent 34rem)!important;background-attachment:fixed;background-size:cover;background-position:center;color:var(--dark)!important}
+      #app,#page,#page *{color:inherit}
+      #page>.card,#page>.medic-disclosure,#page>article,#page>section,.card:not(.hero),.stat,.item,.medic-disclosure,.medic-form-disclosure{background:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important}
       .card:not(.hero) h1,.card:not(.hero) h2,.card:not(.hero) h3,.card:not(.hero) p,.card:not(.hero) label,.card:not(.hero) small,.card:not(.hero) .muted,.stat,.stat p,.item,.item p,#page h2,#page h3,#page p,#page label{color:var(--dark)!important}
-      .muted{opacity:.78}
-      input,select,textarea{background-color:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important;color-scheme:light}
+      .stat{background:linear-gradient(145deg,var(--white),var(--soft))!important}
+      .stat strong{color:var(--primary)!important}
+      .muted,.empty{color:var(--dark)!important;opacity:.76}
+      input,select,textarea{background:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important;color-scheme:light}
       [data-medic-theme="midnight"] input,[data-medic-theme="midnight"] select,[data-medic-theme="midnight"] textarea{color-scheme:dark}
-      .notice{background-color:var(--soft)!important;color:var(--dark)!important;border-color:var(--border)!important}
-      .quick-nav a,nav a,.medic-disclosure>.medic-disclosure-title,.medic-form-disclosure>summary{color:var(--dark)!important;border-color:var(--border)!important}
-      .medic-theme-choice{background:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important}
+      .notice{background:var(--soft)!important;color:var(--dark)!important;border-color:var(--border)!important}
+      .quick-nav{background:color-mix(in srgb,var(--bg) 94%,transparent)!important}
+      .quick-nav a,nav button,.quick-nav button,nav a{background:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important}
+      nav button.active{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}
+      .medic-disclosure>.medic-disclosure-title,.medic-form-disclosure>summary{color:var(--dark)!important;border-color:var(--border)!important}
+      .medic-disclosure>.medic-disclosure-title:after,.medic-form-disclosure>summary:after{color:var(--primary)!important}
+      .medic-disclosure>.card{background:var(--white)!important;border-color:var(--border)!important}
+      .medic-form-disclosure{background:var(--white)!important}
+      .medic-theme-choice,.medic-appearance-panel{background:var(--white)!important;color:var(--dark)!important;border-color:var(--border)!important}
       .medic-upload-label{background:var(--soft)!important;color:var(--dark)!important}
       .hero{background:linear-gradient(118deg,var(--primary-dark),var(--primary),color-mix(in srgb,var(--primary) 65%,#55a9c8))!important;color:#fff!important}
       .hero h2,.hero p,.hero .badge,.hero-kicker{color:#fff!important}
+      .btn.secondary{background:var(--soft)!important;color:var(--dark)!important}
       #medicaccess-appearance-button{border-color:var(--border)}
-      @media(max-width:600px){header{flex-wrap:wrap;gap:10px}header>div{min-width:0;flex:1 1 100%}header .btn{max-width:100%}}
+      @media(max-width:600px){header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header>div{min-width:0;flex:1 1 100%}header #medicaccess-appearance-button{margin-right:auto}header #logoutBtn{margin-left:auto}header .btn{max-width:100%;white-space:nowrap}}
     `;
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("active",b.dataset.themeChoice===c.preset));
     const a=document.getElementById("medicaccess-primary-color"),d=document.getElementById("medicaccess-dark-color");
